@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#151513">
 <meta name="robots" content="noindex,nofollow">
 <title>Medio Urbano | Menú y pedidos</title>
+<link rel="icon" type="image/png" href="assets/medio-urbano-mu.png">
 <style>
 :root{color-scheme:dark;--bg:#151513;--card:#20201e;--raised:#262520;--line:#3b382f;--text:#faf6ec;--muted:#c5beb0;--gold:#ffca3a;--green:#a6d6aa;--red:#f8a8a1;--radius:12px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
@@ -37,7 +38,7 @@ p{color:var(--muted)}
 .nav{min-height:73px;display:flex;align-items:center;gap:36px}
 .logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none;min-width:max-content;line-height:.93;font-size:13px;font-weight:850;letter-spacing:.09em}
 .logo b{color:var(--gold);font-size:14px}
-.monogram{display:grid;place-items:center;width:41px;height:39px;background:var(--gold);color:#181610;font-size:19px;letter-spacing:-.095em;padding-right:2px;border-radius:7px;font-weight:950}
+.monogram{display:block;width:48px;height:39px;object-fit:contain;flex:none}
 .nav-links,.nav-actions{display:flex;align-items:center;gap:22px}
 .nav-links>a,.text-button{padding:10px 0;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
 .nav-links>a:hover,.text-button:hover{color:var(--gold)}
@@ -226,7 +227,7 @@ td .btn{white-space:nowrap}
 @media(max-width:690px){
  .container{width:calc(100% - 28px)}.nav{display:grid;grid-template-columns:1fr auto;min-height:0;gap:4px 7px;padding-top:8px}
  .nav-actions{grid-area:1/2;gap:5px}.nav-links{grid-row:2;grid-column:1/-1;gap:17px;border-top:1px solid var(--line)}
- .nav-links>a,.text-button{padding-block:9px}.logo{gap:6px;font-size:11px}.logo b{font-size:12px}.monogram{width:32px;height:32px;font-size:15px}
+ .nav-links>a,.text-button{padding-block:9px}.logo{gap:6px;font-size:11px}.logo b{font-size:12px}.monogram{width:36px;height:32px}
  .cart-btn{padding-inline:9px}.cart-label{display:none}
  .hero{min-height:420px;align-items:flex-end;margin-top:12px}.hero-image{inset:0 0 auto;width:100%;height:79%;object-position:62% 43%}
  .hero::after{background:linear-gradient(0deg,#1b1611 16%,#1b1611ed 30%,#1b16115e 62%,transparent 92%)}
@@ -253,7 +254,7 @@ td .btn{white-space:nowrap}
 <a class="skip" href="#contenido">Ir al contenido</a>
 <header class="site-header">
  <div class="container nav">
-  <a href="#inicio" class="logo" aria-label="Medio Urbano, inicio"><span class="monogram" aria-hidden="true">MU</span><span>MEDIO<br><b>URBANO</b></span></a>
+  <a href="#inicio" class="logo" aria-label="Medio Urbano, inicio"><img class="monogram" src="assets/medio-urbano-mu.png" width="48" height="39" alt=""><span>MEDIO<br><b>URBANO</b></span></a>
   <nav aria-label="Navegación" class="nav-links">
    <a href="#marcas">Marcas</a><a href="#menu">Menú</a><button class="text-button" id="tracking-open" type="button">Mis pedidos</button>
   </nav>
@@ -311,7 +312,7 @@ td .btn{white-space:nowrap}
    <div class="social-list" id="social-links"></div>
   </section>
   <footer class="site-footer">
-   <a href="#inicio" class="logo" aria-label="Medio Urbano, volver al inicio"><span class="monogram" aria-hidden="true">MU</span><span>MEDIO<br><b>URBANO</b></span></a>
+   <a href="#inicio" class="logo" aria-label="Medio Urbano, volver al inicio"><img class="monogram" src="assets/medio-urbano-mu.png" width="48" height="39" alt=""><span>MEDIO<br><b>URBANO</b></span></a>
    <div class="footer-links"><a class="link" href="#galeria" id="gallery-link" hidden>Galería</a><a class="link" href="#redes" id="social-link" hidden>Redes</a></div>
   </footer>
  </div>

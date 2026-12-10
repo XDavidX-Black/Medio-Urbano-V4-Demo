@@ -603,8 +603,9 @@ function renderBrands() {
   const label = el("span",undefined,"brand-label");
   label.append(el("strong",item.name),el("small",item.description));
   const visual = el("span",undefined,"brand-visual");
-  const posterSource = Object.hasOwn(brandPosters,item.id) && !item.cover && !item.logo
-   ? brandPosters[item.id] : "";
+  // Entre Calles uses its published poster on the storefront card, even with older saved art.
+  const usePoster = item.id === "cafeteria" || (!item.cover && !item.logo);
+  const posterSource = usePoster && Object.hasOwn(brandPosters,item.id) ? brandPosters[item.id] : "";
   if (posterSource) {
    const poster = photo(posterSource);
    poster.className = "brand-poster";
@@ -613,7 +614,7 @@ function renderBrands() {
   } else {
    visual.append(art(item,true));
   }
-  if (item.cover && item.logo) {
+  if (item.cover && item.logo && item.id !== "cafeteria") {
    const logo = photo(item.logo);
    logo.className = "brand-overlay-logo";
    visual.append(logo);

@@ -98,6 +98,7 @@ p{color:var(--muted)}
 .social-panel-url{display:block;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
 #social-preview{justify-self:start}
 .brand-visual{display:block;position:relative}
+.brand .brand-visual > .brand-poster{display:block;width:100%;height:auto;aspect-ratio:1 / 1.9;object-fit:cover}
 .brand-visual .brand-overlay-logo{position:absolute;left:7px;bottom:7px;width:38px;height:38px;aspect-ratio:1;object-fit:contain;background:#201c15;border:1px solid var(--line);border-radius:8px;padding:3px}
 .visual-preview{display:block;max-width:190px;max-height:112px;border:1px solid var(--line);border-radius:8px;object-fit:contain;background:var(--raised)}
 .catalog-filters{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-top:13px}
@@ -585,6 +586,15 @@ function announce(text) {
  clearTimeout(toastTimer);
  toastTimer = setTimeout(() => {$("toast").hidden = true;},2300);
 }
+const brandPosters = {
+ cafeteria:"assets/brands/entre-calles.webp",
+ burgers:"assets/brands/la-ultima-papa.webp",
+ salad:"assets/brands/mala-lechuga.webp",
+ pasta:"assets/brands/se-armo-la-pasta.webp",
+ aguas:"assets/brands/aguita-brava.webp",
+ taqueria:"assets/brands/el-guiso-y-el-antojo.webp"
+};
+
 function renderBrands() {
  const cards = brands().filter(item => activeBrand(item.id)).map(item => {
   const control = button("",() => changeBrand(item.id,true),"brand");
@@ -593,7 +603,16 @@ function renderBrands() {
   const label = el("span",undefined,"brand-label");
   label.append(el("strong",item.name),el("small",item.description));
   const visual = el("span",undefined,"brand-visual");
-  visual.append(art(item,true));
+  const posterSource = Object.hasOwn(brandPosters,item.id) && !item.cover && !item.logo
+   ? brandPosters[item.id] : "";
+  if (posterSource) {
+   const poster = photo(posterSource);
+   poster.className = "brand-poster";
+   poster.addEventListener("error",() => poster.replaceWith(art(item,true)),{once:true});
+   visual.append(poster);
+  } else {
+   visual.append(art(item,true));
+  }
   if (item.cover && item.logo) {
    const logo = photo(item.logo);
    logo.className = "brand-overlay-logo";

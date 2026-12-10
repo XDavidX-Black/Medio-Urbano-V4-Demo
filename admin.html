@@ -1,21 +1,1475 @@
 <!doctype html>
 <html lang="es-MX">
 <head>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <meta name="robots" content="noindex,nofollow">
- <title>Administración de Medio Urbano</title>
- <style>
-  html{color-scheme:dark}
-  body{margin:2rem;background:#151513;color:#faf6ec;font-family:system-ui,sans-serif}
-  a{color:#ffca3a}
- </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151513">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel de administración · Medio Urbano</title>
+<link rel="icon" type="image/png" href="assets/medio-urbano-mu.png">
+<style>
+:root{color-scheme:dark;--bg:#151513;--card:#20201e;--raised:#282620;--line:#3b382f;--text:#faf6ec;--muted:#c5beb0;--gold:#ffca3a;--green:#a6d6aa;--red:#f8a8a1;--radius:12px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{opacity:.48;cursor:not-allowed}
+button,a,input,select,textarea{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+img{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4.5vw,48px);letter-spacing:-.055em;line-height:1.03}
+h2{font-size:clamp(21px,2.4vw,28px);letter-spacing:-.035em;line-height:1.1}
+h3{font-size:17px}
+p{color:var(--muted)}
+.container{width:min(100% - 40px,1280px);margin-inline:auto}
+.skip{position:fixed;top:8px;left:8px;z-index:20;transform:translateY(-150%);background:var(--gold);color:#171715;padding:10px;border-radius:8px}
+.skip:focus{transform:none}
+.topbar{position:sticky;top:0;z-index:10;background:#151513f2;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.topbar-inner{min-height:70px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:9px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;line-height:1;min-width:0}
+.brand img{width:46px;height:38px;object-fit:contain;flex:none}
+.brand small{display:block;color:var(--gold);font-size:10px;font-weight:850;letter-spacing:.17em}
+.brand strong{display:block;font-size:16px;letter-spacing:-.02em}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);min-height:42px;padding:8px 13px;border-radius:8px;font-size:14px;font-weight:750;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--gold)}
+.btn.primary{background:var(--gold);color:#1a160c;border-color:var(--gold)}
+.btn.primary:hover:not(:disabled){background:#ffda72}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--red);border-color:#5d3a35}
+.btn.danger.ghost{background:transparent}
+.btn.small{min-height:34px;padding:5px 10px;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:750;color:var(--muted);background:var(--card);white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+.pill.closed::before{background:var(--red)}
+.demo-banner{background:#2a2414;border-bottom:1px solid #5b4a21;color:#f5d98b;font-size:13px;padding:9px 0}
+.demo-banner .container{display:flex;gap:8px;align-items:flex-start}
+.demo-banner strong{color:var(--gold)}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start;padding-block:22px 60px}
+.tabs{position:sticky;top:90px;display:grid;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px}
+.tab-btn{border:1px solid transparent;background:transparent;text-align:left;justify-content:flex-start;min-height:40px;border-radius:8px;padding:8px 11px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px}
+.tab-btn:hover{background:var(--raised);border-color:var(--line)}
+.tab-btn.active{background:#352b19;color:var(--gold);border-color:#6b5728}
+.tab-count{margin-left:auto;font-size:11px;color:var(--muted);font-weight:700}
+.panel-tab{display:none;min-width:0}
+.panel-tab.active{display:block;animation:reveal .18s ease-out}
+@keyframes reveal{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:17px}
+.page-head .eyebrow{color:var(--gold);font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;margin-bottom:5px}
+.page-head p{margin-top:6px;font-size:14px;max-width:70ch}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.metric:first-child{background:#2d2618;border-color:#69552a}
+.metric small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.metric strong{font-size:clamp(21px,2.5vw,32px);letter-spacing:-.045em;word-break:break-word}
+.metric:first-child strong{color:var(--gold)}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+.card+.card{margin-top:13px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.card-head p{font-size:13px;margin-top:3px}
+.stack{display:grid;gap:13px}
+.field{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}
+.field input,.field select,.field textarea,.input{border:1px solid var(--line);background:#191917;color:var(--text);border-radius:8px;padding:9px 10px;min-width:0;width:100%}
+.field textarea{min-height:86px;resize:vertical}
+.field small{font-weight:500;color:#9f988a;font-size:12px}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:var(--text)}
+.check input{width:17px;height:17px;accent-color:var(--gold)}
+.switch-row{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#191917}
+.switch-row strong{display:block;font-size:14px}
+.switch-row small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:#3a372e;border:1px solid #4b473c;transition:.16s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#a9a294;transition:.16s}
+.switch input:checked+span{background:#5a4a1e;border-color:#8a6f2b}
+.switch input:checked+span::after{transform:translateX(20px);background:var(--gold)}
+.switch input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
+.list{display:grid;gap:8px}
+.row-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;border:1px solid var(--line);border-radius:10px;background:#191917;padding:11px 12px;min-width:0}
+.row-main{min-width:0}
+.row-main strong{display:block;overflow-wrap:anywhere}
+.row-main p{font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.row-price{font-weight:800;color:var(--gold);white-space:nowrap;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:750;color:var(--muted);white-space:nowrap}
+.chip.on{color:var(--green);border-color:#3e5a40;background:#1e2a1f}
+.chip.off{color:var(--red);border-color:#5d3a35;background:#2a1d1b}
+.chip.gold{color:var(--gold);border-color:#6b5728;background:#2d2618}
+.row-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.row-card .row-actions{grid-column:1/-1}
+.muted{color:var(--muted);font-size:13px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.toolbar .field{flex:1 1 180px}
+.toolbar .input{min-height:42px}
+.items{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:10px;background:#191917;padding:12px;min-width:0}
+.item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.item-head strong{font-size:15px}
+.item p{font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+.item .row-actions{margin-top:9px;justify-content:flex-start}
+.order-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-top:7px;font-size:12px;color:var(--muted)}
+.order-meta span{overflow-wrap:anywhere}
+.order-lines{margin-top:7px;font-size:13px;color:var(--text)}
+.order-lines div{padding:2px 0;border-top:1px solid #2b2923}
+.quote{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#221f18;border:1px solid #4b422c;border-radius:8px;padding:7px 8px;margin-top:7px}
+.quote .input{width:100px;min-height:35px;padding:5px 8px}
+.quote span{font-size:12px;font-weight:700;color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;background:#372c15;color:#f7d273;white-space:nowrap}
+.badge.delivered{background:#263929;color:#b8ddbc}
+.badge.canceled{background:#3b2421;color:#f7aeaa}
+.badge.transit{background:#253540;color:#bfdeef}
+.preview{width:100%;max-width:230px;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--line);border-radius:9px;background:#111}
+.social-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;background:#191917;padding:9px 11px;flex-wrap:wrap}
+.social-row .social-url{flex:1;min-width:160px;overflow-wrap:anywhere;font-size:13px;color:var(--muted)}
+.social-row .social-name{font-weight:750}
+.footer-note{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;font-size:12px;color:#9f988a}
+dialog{border:1px solid #4b473c;border-radius:14px;background:var(--card);color:var(--text);padding:0;width:min(100% - 26px,680px);max-height:calc(100dvh - 40px);overflow:auto}
+dialog::backdrop{background:#000a}
+.dialog-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.dialog-head h2{font-size:21px}
+.dialog-body{padding:15px 16px;display:grid;gap:12px}
+.dialog-foot{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 16px;background:var(--card);border-top:1px solid var(--line)}
+.close-x{background:transparent;border:1px solid var(--line);border-radius:8px;width:36px;height:36px;font-size:20px;line-height:1}
+.toast{position:fixed;left:50%;bottom:18px;z-index:30;transform:translateX(-50%);background:#263929;border:1px solid #487a50;color:#d8f0db;padding:10px 15px;border-radius:9px;font-size:14px;font-weight:650;max-width:min(92vw,620px);box-shadow:0 10px 30px #0008}
+.toast.error{background:#3b2421;border-color:#7d4b44;color:#ffd6d1}
+.help{font-size:12px;color:#9f988a;line-height:1.45}
+code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
+@media(max-width:980px){.shell{grid-template-columns:minmax(0,1fr);gap:14px}.tabs{position:static;display:flex;overflow:auto;padding:6px}.tab-btn{min-width:max-content}.tab-count{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2{grid-template-columns:1fr}.row-card{grid-template-columns:1fr}.row-actions{justify-content:flex-start}}
+@media(max-width:560px){.container{width:min(100% - 24px,1280px)}.topbar-inner{gap:9px}.brand strong{font-size:14px}.top-actions .btn{min-height:38px;padding:6px 10px}.metrics{grid-template-columns:1fr 1fr}.field-row{grid-template-columns:1fr}.order-meta{grid-template-columns:1fr}.dialog-foot{justify-content:stretch}.dialog-foot .btn{flex:1}}
+</style>
 </head>
 <body>
- <main>
-  <h1>Administración de Medio Urbano</h1>
-  <p><a href="https://github.com/XDavidX-Black/Medio-Urbano-V4-Prototipo">Abrir el repositorio privado del panel</a></p>
-  <p><a href="./">Volver a la tienda</a></p>
- </main>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="./index.html">
+      <img src="assets/medio-urbano-mu.png" alt="">
+      <span><small>MEDIO URBANO</small><strong>Panel de administración</strong></span>
+    </a>
+    <div class="top-actions">
+      <span class="pill" id="store-state">Tienda abierta</span>
+      <a class="btn ghost" href="./index.html" target="_blank" rel="noopener">Ver tienda ↗</a>
+    </div>
+  </div>
+</header>
+<div class="demo-banner">
+  <div class="container"><strong>Demostración local.</strong> Los cambios se guardan solo en este navegador (localStorage). No hay autenticación ni datos reales. Recarga la tienda para ver los cambios que no aparezcan al instante.</div>
+</div>
+<main class="container shell" id="contenido">
+  <nav class="tabs" aria-label="Secciones del panel">
+    <button class="tab-btn active" type="button" data-tab="resumen">Resumen</button>
+    <button class="tab-btn" type="button" data-tab="productos">Productos <span class="tab-count" id="count-products"></span></button>
+    <button class="tab-btn" type="button" data-tab="marcas">Marcas <span class="tab-count" id="count-brands"></span></button>
+    <button class="tab-btn" type="button" data-tab="pedidos">Pedidos <span class="tab-count" id="count-orders"></span></button>
+    <button class="tab-btn" type="button" data-tab="promociones">Promociones</button>
+    <button class="tab-btn" type="button" data-tab="redes">Redes sociales</button>
+    <button class="tab-btn" type="button" data-tab="portada">Portada</button>
+    <button class="tab-btn" type="button" data-tab="respaldo">Respaldo</button>
+  </nav>
+
+  <div class="panels">
+    <section class="panel-tab active" id="tab-resumen" aria-labelledby="resumen-title">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">General</p>
+          <h1 id="resumen-title">Resumen</h1>
+          <p>Estado de la demostración y accesos rápidos.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn" type="button" data-goto="productos">Gestionar catálogo</button>
+          <button class="btn" type="button" data-goto="pedidos">Ver pedidos</button>
+        </div>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head"><div><h2>Operación</h2><p>Apertura, anuncio y promoción de la tienda.</p></div></div>
+          <div class="stack">
+            <label class="switch-row">
+              <span><strong>Tienda abierta</strong><small>Si se apaga, no se pueden agregar productos ni confirmar pedidos.</small></span>
+              <span class="switch"><input type="checkbox" id="store-open"><span></span></span>
+            </label>
+            <label class="check"><input type="checkbox" id="promo-enabled"> Mostrar anuncio en la tienda</label>
+            <label class="field">Texto del anuncio
+              <textarea id="promo-text" maxlength="180" placeholder="Ej. Envío gratis en pedidos mayores a $250"></textarea>
+            </label>
+            <div><button class="btn primary" type="button" id="save-operation">Guardar operación</button></div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><div><h2>Qué puedes editar</h2><p>Todo se refleja en la tienda de este navegador.</p></div></div>
+          <div class="list">
+            <div class="item"><strong>Productos</strong><p>Precios, textos, imágenes, opciones, destacados y agotados.</p></div>
+            <div class="item"><strong>Marcas</strong><p>Nombres, descripciones, colores, portadas y logos.</p></div>
+            <div class="item"><strong>Pedidos</strong><p>Estados, cotizaciones de envío y limpieza de pedidos de prueba.</p></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel-tab" id="tab-productos" aria-labelledby="productos-title">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Catálogo</p>
+          <h1 id="productos-title">Productos</h1>
+          <p>Edita el menú de la demostración. Los productos nuevos se guardan como productos personalizados.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn primary" type="button" id="new-product">+ Nuevo producto</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="field">Buscar<input class="input" id="product-search" type="search" placeholder="Nombre, categoría o marca"></label>
+        <label class="field">Marca<select class="input" id="product-filter-brand"><option value="">Todas las marcas</option></select></label>
+      </div>
+      <div class="list" id="product-list"></div>
+    </section>
+
+    <section class="panel-tab" id="tab-marcas" aria-labelledby="marcas-title">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Identidad</p>
+          <h1 id="marcas-title">Marcas</h1>
+          <p>Activa, desactiva y personaliza las marcas de la demostración.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn primary" type="button" id="new-brand">+ Nueva marca</button>
+        </div>
+      </div>
+      <div class="list" id="brand-list"></div>
+    </section>
+
+    <section class="panel-tab" id="tab-pedidos" aria-labelledby="pedidos-title">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Operación</p>
+          <h1 id="pedidos-title">Pedidos</h1>
+          <p>Cambia estados, cotiza envíos y elimina pedidos de prueba.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn" type="button" id="reload-orders">Actualizar</button>
+        </div>
+      </div>
+      <section class="card">
+        <div class="card-head"><div><h2>Pedidos activos</h2><p>Los pedidos que confirmaste en la tienda.</p></div></div>
+        <div class="list" id="orders-active"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Historial y ejemplos</h2><p>Pedidos entregados, cancelados o de ejemplo.</p></div></div>
+        <div class="list" id="orders-history"></div>
+      </section>
+    </section>
+
+    <section class="panel-tab" id="tab-promociones" aria-labelledby="promociones-title">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Marketing</p>
+          <h1 id="promociones-title">Promociones</h1>
+          <p>Anuncios del carrusel de la portada.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn primary" type="button" id="new-campaign">+ Nueva promoción</button>
+        </div>
+      </div>
+      <div class="list" id="campaign-list"></div>
+    </section>
+
+    <section class="panel-tab" id="tab-redes" aria-labelledby="redes-title">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Contacto</p>
+          <h1 id="redes-title">Redes sociales</h1>
+          <p>Se muestran en la sección de contacto de la tienda. Se aceptan varias redes.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn primary" type="button" id="new-social">+ Agregar red</button>
+        </div>
+      </div>
+      <div class="list" id="social-list"></div>
+    </section>
+
+    <section class="panel-tab" id="tab-portada" aria-labelledby="portada-title">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Portada</p>
+          <h1 id="portada-title">Portada e imagen</h1>
+          <p>Título, texto e imagen principal de la tienda.</p>
+        </div>
+      </div>
+      <section class="card">
+        <div class="stack">
+          <label class="field">Título principal
+            <input id="hero-title" maxlength="120" placeholder="¿Qué se te antoja hoy?">
+            <small>Déjalo vacío para usar el título original.</small>
+          </label>
+          <label class="field">Texto de portada
+            <textarea id="hero-copy" maxlength="300" placeholder="Comida rápida con estilo urbano..."></textarea>
+          </label>
+          <div class="field-row">
+            <label class="field">Imagen (URL o ruta local)
+              <input id="hero-image" maxlength="2000" placeholder="assets/... o https://...">
+              <small>También puedes subir una imagen de hasta 300 KB.</small>
+            </label>
+            <label class="field">Subir imagen
+              <input id="hero-image-file" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+          </div>
+          <div>
+            <img class="preview" id="hero-image-preview" alt="Vista previa de la portada" hidden>
+            <button class="btn small ghost" type="button" id="hero-image-clear">Quitar imagen</button>
+          </div>
+          <div class="page-actions">
+            <button class="btn primary" type="button" id="save-hero">Guardar portada</button>
+            <button class="btn" type="button" id="reset-hero">Restaurar portada</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel-tab" id="tab-respaldo" aria-labelledby="respaldo-title">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Datos</p>
+          <h1 id="respaldo-title">Respaldo</h1>
+          <p>Exporta o importa los cambios guardados en este navegador.</p>
+        </div>
+      </div>
+      <section class="card">
+        <div class="stack">
+          <div class="page-actions">
+            <button class="btn primary" type="button" id="export-data">Exportar respaldo JSON</button>
+            <button class="btn" type="button" id="import-button">Importar respaldo</button>
+            <input id="import-file" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p class="help">El respaldo incluye catálogo, marcas, promociones, redes, portada y pedidos de prueba. No incluye los datos internos del navegador ni credenciales.</p>
+          <div class="card" style="background:#191917">
+            <h3>Restablecer demostración</h3>
+            <p class="help">Borra todos los cambios de este navegador y vuelve a los datos originales de la demo.</p>
+            <div><button class="btn danger" type="button" id="reset-demo">Borrar cambios y restablecer</button></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </div>
+  <p class="footer-note">Medio Urbano V4 · Panel de demostración local. No conectado a Firebase ni a pagos reales. No uses datos personales reales.</p>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<dialog id="product-dialog" aria-labelledby="product-dialog-title">
+  <form id="product-form">
+    <div class="dialog-head"><h2 id="product-dialog-title">Editar producto</h2><button class="close-x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="dialog-body">
+      <input type="hidden" id="product-id">
+      <input type="hidden" id="product-custom">
+      <div class="field-row">
+        <label class="field">Nombre<input id="product-name" maxlength="100" required></label>
+        <label class="field">Marca<select id="product-brand" required></select></label>
+      </div>
+      <div class="field-row">
+        <label class="field">Categoría<input id="product-category" maxlength="60" placeholder="Ej. Hamburguesas"></label>
+        <label class="field">Precio (MXN)<input id="product-price" type="number" min="0.01" max="100000" step="0.01" required></label>
+      </div>
+      <label class="field">Descripción<textarea id="product-description" maxlength="300"></textarea></label>
+      <div class="field-row">
+        <label class="field">Imagen (URL o ruta local)<input id="product-image" maxlength="2000" placeholder="assets/... o https://..."></label>
+        <label class="field">Subir imagen<input id="product-image-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      </div>
+      <div>
+        <img class="preview" id="product-image-preview" alt="Vista previa del producto" hidden>
+        <button class="btn small ghost" type="button" id="product-image-clear">Quitar imagen</button>
+      </div>
+      <label class="field">Opciones por platillo
+        <textarea id="product-options" placeholder="Salsa: Búfalo | BBQ&#10;Proteína: Pollo | Sin proteína"></textarea>
+        <small>Un grupo por línea, con el formato <code>Grupo: Opción 1 | Opción 2</code>. Déjalo vacío si no tiene opciones.</small>
+      </label>
+      <div class="field-row">
+        <label class="check"><input type="checkbox" id="product-active" checked> Disponible</label>
+        <label class="check"><input type="checkbox" id="product-featured"> Destacado</label>
+        <label class="check"><input type="checkbox" id="product-soldout"> Agotado</label>
+      </div>
+      <p class="help">“Disponible” controla si aparece en el menú. “Agotado” lo muestra deshabilitado. “Destacado” lo ordena primero.</p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn danger ghost" type="button" id="product-delete" hidden>Eliminar</button>
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn primary" type="submit">Guardar producto</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="brand-dialog" aria-labelledby="brand-dialog-title">
+  <form id="brand-form">
+    <div class="dialog-head"><h2 id="brand-dialog-title">Editar marca</h2><button class="close-x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="dialog-body">
+      <input type="hidden" id="brand-id">
+      <div class="field-row">
+        <label class="field">Nombre comercial<input id="brand-name" maxlength="80" required></label>
+        <label class="field">Color<input id="brand-color" type="color" value="#ffca3a"></label>
+      </div>
+      <label class="field">Descripción<textarea id="brand-description" maxlength="180"></textarea></label>
+      <label class="check"><input type="checkbox" id="brand-active" checked> Marca activa</label>
+      <p class="help">Las imágenes son opcionales. Si no pones portada ni logo, se usa el arte o las iniciales de la marca.</p>
+      <div class="field-row">
+        <label class="field">Portada (URL o ruta)<input id="brand-cover" maxlength="2000"></label>
+        <label class="field">Subir portada<input id="brand-cover-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      </div>
+      <div><img class="preview" id="brand-cover-preview" alt="Vista previa de la portada" hidden><button class="btn small ghost" type="button" id="brand-cover-clear">Quitar portada</button></div>
+      <div class="field-row">
+        <label class="field">Logo (URL o ruta)<input id="brand-logo" maxlength="2000"></label>
+        <label class="field">Subir logo<input id="brand-logo-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      </div>
+      <div><img class="preview" id="brand-logo-preview" alt="Vista previa del logo" hidden><button class="btn small ghost" type="button" id="brand-logo-clear">Quitar logo</button></div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn danger ghost" type="button" id="brand-delete" hidden>Eliminar marca</button>
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn primary" type="submit">Guardar marca</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="campaign-dialog" aria-labelledby="campaign-dialog-title">
+  <form id="campaign-form">
+    <div class="dialog-head"><h2 id="campaign-dialog-title">Editar promoción</h2><button class="close-x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="dialog-body">
+      <input type="hidden" id="campaign-id">
+      <label class="field">Título<input id="campaign-title" maxlength="100" required></label>
+      <label class="field">Descripción<textarea id="campaign-description" maxlength="300"></textarea></label>
+      <div class="field-row">
+        <label class="field">Marca<select id="campaign-brand"><option value="">General</option></select></label>
+        <label class="field">Texto del botón<input id="campaign-cta" maxlength="60" placeholder="Ver menú"></label>
+      </div>
+      <div class="field-row">
+        <label class="field">Imagen (URL o ruta)<input id="campaign-image" maxlength="2000"></label>
+        <label class="field">Subir imagen<input id="campaign-image-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      </div>
+      <div><img class="preview" id="campaign-image-preview" alt="Vista previa de la promoción" hidden><button class="btn small ghost" type="button" id="campaign-image-clear">Quitar imagen</button></div>
+      <label class="check"><input type="checkbox" id="campaign-active" checked> Promoción activa</label>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn danger ghost" type="button" id="campaign-delete" hidden>Eliminar</button>
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn primary" type="submit">Guardar promoción</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="social-dialog" aria-labelledby="social-dialog-title">
+  <form id="social-form">
+    <div class="dialog-head"><h2 id="social-dialog-title">Agregar red social</h2><button class="close-x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="dialog-body">
+      <input type="hidden" id="social-id">
+      <label class="field">Enlace (HTTPS)<input id="social-url" type="url" maxlength="500" placeholder="https://instagram.com/tu-cuenta" required></label>
+      <label class="field">Nombre visible (opcional)<input id="social-label" maxlength="60" placeholder="Ej. Instagram"></label>
+      <p class="help">Si dejas el nombre vacío, se usa el nombre de la red detectada o el dominio.</p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn danger ghost" type="button" id="social-delete" hidden>Eliminar</button>
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn primary" type="submit">Guardar red</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const STORAGE_KEY = "medio-urbano-v4-html-demo-2";
+const ORDER_KEY = STORAGE_KEY + "-orders";
+const BRAND_NAMES_VERSION = 1;
+
+const defaultBrands = [
+  {id:"cafeteria",name:"Entre Calles",description:"Café, pan y baguettes",color:"#bd8a5a"},
+  {id:"burgers",name:"La Última Papa",description:"Hamburguesas y hot dogs",color:"#d77652"},
+  {id:"salad",name:"Mala Lechuga",description:"Ensaladas y bowls",color:"#a7ba59"},
+  {id:"pasta",name:"Se Armó la Pasta",description:"Pastas y salsas",color:"#a39bc7"},
+  {id:"aguas",name:"Agüita Brava",description:"Bebidas tradicionales",color:"#ca6280"},
+  {id:"taqueria",name:"El Guiso y el Antojo",description:"Tacos y antojitos",color:"#78a98c"}
+];
+const defaultProducts = [
+  {id:"smash",brand:"burgers",name:"Doble smash",category:"Hamburguesas",price:12900,description:"Doble carne, queso cheddar, pepinillos y salsa de la casa.",featured:true},
+  {id:"dog",brand:"burgers",name:"Hot dog urbano",category:"Hot dogs",price:5500,description:"Pan tostado, salchicha, cebolla y aderezos."},
+  {id:"boneless",brand:"burgers",name:"Boneless",category:"Boneless",price:9900,description:"Bocados de pollo crujientes con salsa a elegir.",optionGroups:[{name:"Salsa",choices:["Búfalo","BBQ"]}]},
+  {id:"baguette",brand:"cafeteria",name:"Baguette de pollo",category:"Baguettes",price:8500,description:"Pan crujiente, pollo, hojas frescas y aderezo de la casa.",featured:true},
+  {id:"bagel",brand:"cafeteria",name:"Bagel de pavo",category:"Bagels",price:8500,description:"Pavo, queso crema y hojas frescas.",optionGroups:[{name:"Pan",choices:["Natural","Integral"]}]},
+  {id:"latte",brand:"cafeteria",name:"Latte frío",category:"Café frío",price:5900,description:"Espresso, leche y hielo."},
+  {id:"tacos",brand:"taqueria",name:"Tacos de bistec",category:"Tacos",price:6000,description:"Tres tacos con cebolla, cilantro y limón.",featured:true},
+  {id:"jamaica",brand:"aguas",name:"Agua de jamaica",category:"Aguas frescas",price:2500,description:"Jamaica con hielo, 500 ml.",featured:true},
+  {id:"ensalada",brand:"salad",name:"Ensalada de pollo",category:"Ensaladas",price:10900,description:"Hojas verdes, jitomate y pollo a la parrilla.",featured:true},
+  {id:"fettuccine",brand:"pasta",name:"Fettuccine cremoso",category:"Pastas",price:11900,description:"Pasta con salsa cremosa y queso rallado.",featured:true,optionGroups:[{name:"Proteína",choices:["Pollo","Sin proteína"]}]}
+];
+const defaultCampaigns = [
+  {id:"sample-burgers",title:"Doble smash al grill",description:"Descubre las hamburguesas y los hot dogs del menú.",brand:"burgers",cta:"Ver hamburguesas",active:true,sample:true},
+  {id:"sample-cafe",title:"Café frío y baguettes",description:"Elige tu baguette y acompáñala con un latte frío.",brand:"cafeteria",cta:"Ver cafetería",active:true,sample:true},
+  {id:"sample-pasta",title:"Una pasta para hoy",description:"Explora las pastas del menú.",brand:"pasta",cta:"Ver pastas",active:true,sample:true}
+];
+const historicalOrders = [
+  {id:"MU-1004",state:"Preparando",amount:21400,lines:[{name:"Doble smash",brand:"La Última Papa",qty:1},{name:"Tacos de bistec",brand:"El Guiso y el Antojo",qty:1}]},
+  {id:"MU-1003",state:"En reparto",amount:11000,lines:[{name:"Baguette de pollo",brand:"Entre Calles",qty:1}]},
+  {id:"MU-1002",state:"Entregado",amount:24300,lines:[{name:"Ensalada de pollo",brand:"Mala Lechuga",qty:2}]},
+  {id:"MU-1001",state:"Entregado",amount:17900,lines:[{name:"Doble smash",brand:"La Última Papa",qty:1},{name:"Agua de jamaica",brand:"Agüita Brava",qty:1}]}
+];
+const nextStates = {"Por cotizar":["Cancelado"],"Por confirmar":["Cancelado"],Pendiente:["Preparando","Cancelado"],Preparando:["En reparto","Cancelado"],"En reparto":["Entregado","Cancelado"],Entregado:[],Cancelado:[]};
+
+const $ = id => document.getElementById(id);
+const money = cents => new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"}).format((Number(cents) || 0) / 100);
+const stateClasses = {Entregado:"delivered",Cancelado:"canceled","En reparto":"transit"};
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function button(label, action, className = "btn") {
+  const node = el("button", label, className);
+  node.type = "button";
+  node.addEventListener("click", action);
+  return node;
+}
+function uid(prefix) {
+  return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+}
+
+let toastTimer;
+function toast(message, error = false) {
+  const node = $("toast");
+  node.textContent = message;
+  node.classList.toggle("error", error);
+  node.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { node.hidden = true; }, 3600);
+}
+
+/* ---------- data ---------- */
+function readState() {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch { return {}; }
+}
+function persistState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    toast("No se pudo guardar: el almacenamiento del navegador está lleno. Usa imágenes más ligeras o URLs.", true);
+    return false;
+  }
+}
+function readOrderState() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(ORDER_KEY));
+    if (Array.isArray(stored?.orders) && Array.isArray(stored?.history)) {
+      return {orders: stored.orders, history: stored.history};
+    }
+  } catch {}
+  const saved = readState();
+  return {
+    orders: Array.isArray(saved.orders) ? saved.orders : [],
+    history: Array.isArray(saved.history) ? saved.history : historicalOrders.map(order => ({...order}))
+  };
+}
+function persistOrders(state) {
+  try {
+    localStorage.setItem(ORDER_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    toast("No se pudieron guardar los pedidos en este navegador.", true);
+    return false;
+  }
+}
+function normalizedBrandEdits(state) {
+  const edits = {...(state.brandEdits || {})};
+  if (state.brandNamesVersion === BRAND_NAMES_VERSION) return edits;
+  for (const {id} of defaultBrands) {
+    if (!edits[id]) continue;
+    edits[id] = {...edits[id]};
+    delete edits[id].name;
+  }
+  return edits;
+}
+function listBrands(state = readState()) {
+  const edits = normalizedBrandEdits(state);
+  return [...defaultBrands, ...(state.customBrands || [])].map(brand => ({...brand, ...edits[brand.id]}));
+}
+function listProducts(state = readState()) {
+  return [...defaultProducts, ...(state.customProducts || [])].map(product => ({active:true, ...product, ...(state.productEdits || {})[product.id]}));
+}
+function isCustomProduct(state, id) {
+  return (state.customProducts || []).some(product => product.id === id);
+}
+function isCustomBrand(state, id) {
+  return (state.customBrands || []).some(brand => brand.id === id);
+}
+function brandIsActive(state, id) {
+  return !(state.inactiveBrands || []).includes(id);
+}
+function brandName(state, id) {
+  return listBrands(state).find(brand => brand.id === id)?.name || id;
+}
+
+function centsFromInput(value, allowZero = false) {
+  const number = Number(String(value).replace(",", "."));
+  const minimum = allowZero ? 0 : 0.01;
+  if (!Number.isFinite(number) || number < minimum || number > 100000) return null;
+  return Math.round(number * 100);
+}
+function parseOptionGroups(value) {
+  const lines = String(value || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  return lines.map((line, index) => {
+    const parts = line.split(":").map(part => part.trim());
+    if (parts.length < 2 || !parts[0]) throw new Error(`Línea ${index + 1}: usa "Grupo: Opción 1 | Opción 2".`);
+    const name = parts.shift();
+    const choices = parts.join(":").split("|").map(choice => choice.trim()).filter(Boolean);
+    if (name.length > 60 || !choices.length || choices.length > 12 || choices.some(choice => choice.length > 60)) {
+      throw new Error(`Línea ${index + 1}: revisa el nombre del grupo y sus opciones.`);
+    }
+    return {name, choices};
+  }).slice(0, 8);
+}
+function optionGroupsText(groups) {
+  return (groups || []).map(group => `${group.name}: ${group.choices.join(" | ")}`).join("\n");
+}
+function slugify(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 42) || "marca";
+}
+function uniqueBrandId(state, base) {
+  const existing = new Set(listBrands(state).map(brand => brand.id));
+  let id = base, index = 2;
+  while (existing.has(id)) id = `${base}-${index++}`;
+  return id;
+}
+
+/* ---------- previews ---------- */
+const previewUpdaters = {};
+function wirePreview(textId, fileId, imageId, clearId) {
+  const text = $(textId), file = $(fileId), image = $(imageId);
+  const update = () => {
+    const value = text.value.trim();
+    if (value) {
+      image.src = value;
+      image.hidden = false;
+    } else {
+      image.removeAttribute("src");
+      image.hidden = true;
+    }
+  };
+  text.addEventListener("input", update);
+  image.addEventListener("error", () => { image.hidden = true; });
+  file.addEventListener("change", () => {
+    const selected = file.files?.[0];
+    if (!selected) return;
+    if (!selected.type.startsWith("image/")) return toast("Selecciona una imagen JPG, PNG o WebP.", true);
+    if (selected.size > 300 * 1024) return toast("La imagen supera 300 KB. Usa una URL o una imagen más ligera.", true);
+    const reader = new FileReader();
+    reader.onload = () => {
+      text.value = String(reader.result);
+      update();
+      toast("Imagen cargada.");
+    };
+    reader.readAsDataURL(selected);
+    file.value = "";
+  });
+  if (clearId) $(clearId).addEventListener("click", () => { text.value = ""; update(); });
+  previewUpdaters[imageId] = update;
+  return update;
+}
+
+/* ---------- tabs ---------- */
+let currentTab = "resumen";
+const tabButtons = [...document.querySelectorAll(".tab-btn")];
+function showTab(name) {
+  if (!document.getElementById("tab-" + name)) name = "resumen";
+  currentTab = name;
+  tabButtons.forEach(btn => {
+    const active = btn.dataset.tab === name;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll(".panel-tab").forEach(section => section.classList.toggle("active", section.id === "tab-" + name));
+  if (name === "resumen") fillOperation();
+  if (name === "portada") fillHero();
+  if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+}
+tabButtons.forEach(btn => btn.addEventListener("click", () => showTab(btn.dataset.tab)));
+document.querySelectorAll("[data-goto]").forEach(btn => btn.addEventListener("click", () => showTab(btn.dataset.goto)));
+
+/* ---------- dashboard ---------- */
+function renderDashboard() {
+  const state = readState();
+  const products = listProducts(state);
+  const brands = listBrands(state);
+  const {orders, history} = readOrderState();
+  const activeProducts = products.filter(product => product.active !== false).length;
+  const activeBrands = brands.filter(brand => brandIsActive(state, brand.id)).length;
+  const pending = orders.filter(order => !["Entregado", "Cancelado"].includes(order.state)).length;
+  const sales = [...orders, ...history].filter(order => order.state === "Entregado").reduce((sum, order) => sum + (Number(order.amount) || 0), 0);
+  const metrics = [
+    ["Productos activos", activeProducts],
+    ["Marcas activas", activeBrands + " / " + brands.length],
+    ["Pedidos pendientes", pending],
+    ["Ventas entregadas", money(sales)]
+  ];
+  $("metrics").replaceChildren(...metrics.map(([label, value]) => {
+    const card = el("div", undefined, "metric");
+    card.append(el("small", label), el("strong", String(value)));
+    return card;
+  }));
+  const open = state.storeOpen !== false;
+  const pill = $("store-state");
+  pill.textContent = open ? "Tienda abierta" : "Tienda cerrada";
+  pill.classList.toggle("closed", !open);
+  $("count-products").textContent = String(activeProducts);
+  $("count-brands").textContent = String(activeBrands);
+  $("count-orders").textContent = pending ? String(pending) : "";
+}
+
+function fillOperation() {
+  const state = readState();
+  $("store-open").checked = state.storeOpen !== false;
+  const promotion = state.promotion || {};
+  $("promo-enabled").checked = promotion.enabled === true;
+  $("promo-text").value = promotion.text || "";
+}
+$("save-operation").addEventListener("click", () => {
+  const state = readState();
+  state.storeOpen = $("store-open").checked;
+  state.promotion = {enabled: $("promo-enabled").checked, text: $("promo-text").value.trim().slice(0, 180)};
+  if (!persistState(state)) return;
+  renderDashboard();
+  toast("Operación guardada. Recarga la tienda si no ves el anuncio.");
+});
+
+/* ---------- products ---------- */
+function renderProducts() {
+  const state = readState();
+  const query = $("product-search").value.trim().toLowerCase();
+  const brandFilter = $("product-filter-brand").value;
+  const products = listProducts(state).filter(product => {
+    if (brandFilter && product.brand !== brandFilter) return false;
+    if (!query) return true;
+    return [product.name, product.category, brandName(state, product.brand), product.description].join(" ").toLowerCase().includes(query);
+  });
+  const root = $("product-list");
+  root.replaceChildren();
+  if (!products.length) {
+    root.append(el("p", "No hay productos con ese filtro.", "empty"));
+    return;
+  }
+  for (const product of products) {
+    const custom = isCustomProduct(state, product.id);
+    const card = el("article", undefined, "row-card");
+    const main = el("div", undefined, "row-main");
+    main.append(el("strong", product.name), el("p", `${brandName(state, product.brand)} · ${product.category || "Sin categoría"}`));
+    const chips = el("div", undefined, "chips");
+    chips.append(el("span", product.active === false ? "Oculto" : "Disponible", "chip " + (product.active === false ? "off" : "on")));
+    if (product.soldOut) chips.append(el("span", "Agotado", "chip off"));
+    if (product.featured) chips.append(el("span", "Destacado", "chip gold"));
+    if (product.optionGroups?.length) chips.append(el("span", `${product.optionGroups.length} grupo(s)`, "chip"));
+    if (custom) chips.append(el("span", "Personalizado", "chip"));
+    const price = el("div", money(product.price), "row-price");
+    const info = el("div");
+    info.append(main, chips);
+    card.append(info, price);
+    const actions = el("div", undefined, "row-actions");
+    actions.append(button("Editar", () => openProduct(product.id)));
+    actions.append(button(product.active === false ? "Mostrar" : "Ocultar", () => toggleProduct(product.id, "active")));
+    actions.append(button(product.soldOut ? "Disponible" : "Agotar", () => toggleProduct(product.id, "soldOut")));
+    if (custom) {
+      actions.append(button("Eliminar", () => deleteProduct(product.id), "btn danger ghost"));
+    } else if (state.productEdits?.[product.id]) {
+      actions.append(button("Restaurar", () => resetProduct(product.id), "btn ghost"));
+    }
+    card.append(actions);
+    root.append(card);
+  }
+}
+function editableProduct(product) {
+  return {
+    name: product.name, brand: product.brand, category: product.category || "",
+    price: product.price, description: product.description || "",
+    featured: product.featured === true, soldOut: product.soldOut === true,
+    active: product.active !== false, image: product.image || "",
+    optionGroups: Array.isArray(product.optionGroups) ? product.optionGroups : []
+  };
+}
+function toggleProduct(id, field) {
+  const state = readState();
+  const product = listProducts(state).find(item => item.id === id);
+  if (!product) return;
+  const updated = editableProduct({...product, [field]: !product[field]});
+  state.productEdits = {...(state.productEdits || {}), [id]: updated};
+  if (isCustomProduct(state, id)) state.customProducts = (state.customProducts || []).map(item => item.id === id ? {...item, ...updated} : item);
+  if (!persistState(state)) return;
+  renderAll();
+  toast(product[field] ? "Producto actualizado." : "Producto actualizado.");
+}
+function resetProduct(id) {
+  const state = readState();
+  if (isCustomProduct(state, id)) return deleteProduct(id);
+  if (!confirm("¿Restaurar este producto a sus valores originales?")) return;
+  if (state.productEdits) delete state.productEdits[id];
+  if (!persistState(state)) return;
+  renderAll();
+  toast("Producto restaurado.");
+}
+function deleteProduct(id) {
+  if (!confirm("¿Eliminar este producto personalizado?")) return;
+  const state = readState();
+  state.customProducts = (state.customProducts || []).filter(product => product.id !== id);
+  if (state.productEdits) delete state.productEdits[id];
+  if (!persistState(state)) return;
+  renderAll();
+  toast("Producto eliminado.");
+}
+
+function fillBrandSelect(select, selected) {
+  const brands = listBrands();
+  select.replaceChildren(...brands.map(brand => new Option(brand.name, brand.id)));
+  select.value = brands.some(brand => brand.id === selected) ? selected : (brands[0]?.id || "");
+}
+function openProduct(id) {
+  const state = readState();
+  const product = id ? listProducts(state).find(item => item.id === id) : null;
+  $("product-form").reset();
+  $("product-id").value = product?.id || "";
+  $("product-custom").value = product && isCustomProduct(state, product.id) ? "1" : "0";
+  $("product-dialog-title").textContent = product ? "Editar producto" : "Nuevo producto";
+  fillBrandSelect($("product-brand"), product?.brand);
+  $("product-name").value = product?.name || "";
+  $("product-category").value = product?.category || "";
+  $("product-price").value = product ? (product.price / 100).toFixed(2) : "";
+  $("product-description").value = product?.description || "";
+  $("product-image").value = product?.image || "";
+  $("product-options").value = optionGroupsText(product?.optionGroups);
+  $("product-featured").checked = product?.featured === true;
+  $("product-soldout").checked = product?.soldOut === true;
+  $("product-active").checked = product ? product.active !== false : true;
+  const remove = $("product-delete");
+  remove.hidden = !product;
+  remove.textContent = !product ? "Eliminar" : isCustomProduct(state, product.id) ? "Eliminar producto" : "Restaurar valores";
+  previewUpdaters["product-image-preview"]();
+  $("product-dialog").showModal();
+  $("product-name").focus();
+}
+$("new-product").addEventListener("click", () => openProduct(""));
+$("product-delete").addEventListener("click", () => {
+  const id = $("product-id").value;
+  if (!id) return;
+  $("product-dialog").close();
+  if (isCustomProduct(readState(), id)) deleteProduct(id);
+  else resetProduct(id);
+});
+$("product-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const id = $("product-id").value;
+  const price = centsFromInput($("product-price").value);
+  if (price === null) return toast("Escribe un precio válido mayor a cero.", true);
+  let optionGroups;
+  try { optionGroups = parseOptionGroups($("product-options").value); }
+  catch (error) { return toast(error.message, true); }
+  const payload = {
+    name: $("product-name").value.trim(),
+    brand: $("product-brand").value,
+    category: $("product-category").value.trim(),
+    price,
+    description: $("product-description").value.trim(),
+    featured: $("product-featured").checked,
+    soldOut: $("product-soldout").checked,
+    active: $("product-active").checked,
+    image: $("product-image").value.trim(),
+    optionGroups
+  };
+  if (!payload.name) return toast("El nombre es obligatorio.", true);
+  if (!payload.brand) return toast("Selecciona una marca.", true);
+  const state = readState();
+  if (!id) {
+    const newId = uid("custom");
+    state.customProducts = [...(state.customProducts || []), {id: newId, ...payload}];
+  } else {
+    state.productEdits = {...(state.productEdits || {}), [id]: payload};
+    if (isCustomProduct(state, id)) state.customProducts = (state.customProducts || []).map(product => product.id === id ? {...product, ...payload, id} : product);
+  }
+  if (!persistState(state)) return;
+  $("product-dialog").close();
+  renderAll();
+  toast(id ? "Producto guardado." : "Producto agregado.");
+});
+
+/* ---------- brands ---------- */
+function renderBrands() {
+  const state = readState();
+  const products = listProducts(state);
+  const root = $("brand-list");
+  root.replaceChildren();
+  for (const brand of listBrands(state)) {
+    const custom = isCustomBrand(state, brand.id);
+    const active = brandIsActive(state, brand.id);
+    const count = products.filter(product => product.brand === brand.id).length;
+    const card = el("article", undefined, "row-card");
+    const main = el("div", undefined, "row-main");
+    const swatch = el("span", undefined, "chip");
+    swatch.style.borderColor = brand.color || "#ffca3a";
+    swatch.style.background = brand.color || "#ffca3a";
+    swatch.style.color = "#151513";
+    swatch.style.width = "14px";
+    swatch.style.height = "14px";
+    swatch.style.padding = "0";
+    swatch.style.borderRadius = "4px";
+    main.append(el("strong", brand.name), el("p", `${brand.description || "Sin descripción"} · ${count} producto(s)`));
+    const chips = el("div", undefined, "chips");
+    chips.append(swatch, el("span", active ? "Activa" : "Inactiva", "chip " + (active ? "on" : "off")));
+    if (custom) chips.append(el("span", "Personalizada", "chip"));
+    const info = el("div");
+    info.append(main, chips);
+    card.append(info, el("div"));
+    const actions = el("div", undefined, "row-actions");
+    actions.append(button("Editar", () => openBrand(brand.id)));
+    actions.append(button(active ? "Desactivar" : "Activar", () => toggleBrand(brand.id)));
+    if (custom) actions.append(button("Eliminar", () => deleteBrand(brand.id), "btn danger ghost"));
+    card.append(actions);
+    root.append(card);
+  }
+}
+function toggleBrand(id) {
+  const state = readState();
+  const inactive = new Set(state.inactiveBrands || []);
+  if (inactive.has(id)) inactive.delete(id); else inactive.add(id);
+  state.inactiveBrands = [...inactive];
+  if (!persistState(state)) return;
+  renderAll();
+  toast(inactive.has(id) ? "Marca desactivada." : "Marca activada.");
+}
+function openBrand(id) {
+  const state = readState();
+  const brand = id ? listBrands(state).find(item => item.id === id) : null;
+  $("brand-form").reset();
+  $("brand-id").value = brand?.id || "";
+  $("brand-dialog-title").textContent = brand ? "Editar marca" : "Nueva marca";
+  $("brand-name").value = brand?.name || "";
+  $("brand-description").value = brand?.description || "";
+  $("brand-color").value = /^#[0-9a-f]{6}$/i.test(brand?.color || "") ? brand.color : "#ffca3a";
+  $("brand-active").checked = brand ? brandIsActive(state, brand.id) : true;
+  $("brand-cover").value = brand?.cover || "";
+  $("brand-logo").value = brand?.logo || "";
+  const remove = $("brand-delete");
+  remove.hidden = !brand || !isCustomBrand(state, brand.id);
+  previewUpdaters["brand-cover-preview"]();
+  previewUpdaters["brand-logo-preview"]();
+  $("brand-dialog").showModal();
+  $("brand-name").focus();
+}
+$("new-brand").addEventListener("click", () => openBrand(""));
+$("brand-delete").addEventListener("click", () => {
+  const id = $("brand-id").value;
+  if (!id) return;
+  $("brand-dialog").close();
+  deleteBrand(id);
+});
+$("brand-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const id = $("brand-id").value;
+  const name = $("brand-name").value.trim();
+  if (!name) return toast("El nombre de la marca es obligatorio.", true);
+  const color = $("brand-color").value;
+  const description = $("brand-description").value.trim();
+  const cover = $("brand-cover").value.trim();
+  const logo = $("brand-logo").value.trim();
+  const active = $("brand-active").checked;
+  const state = readState();
+  let brandId = id;
+  if (!brandId) {
+    brandId = uniqueBrandId(state, slugify(name));
+    state.customBrands = [...(state.customBrands || []), {id: brandId, name, description, color}];
+  } else if (isCustomBrand(state, brandId)) {
+    state.customBrands = (state.customBrands || []).map(brand => brand.id === brandId ? {...brand, name, description, color} : brand);
+  }
+  state.brandEdits = state.brandEdits || {};
+  state.brandEdits[brandId] = {...(state.brandEdits[brandId] || {}), name, description, color, cover, logo};
+  state.brandNamesVersion = BRAND_NAMES_VERSION;
+  const inactive = new Set(state.inactiveBrands || []);
+  if (active) inactive.delete(brandId); else inactive.add(brandId);
+  state.inactiveBrands = [...inactive];
+  if (!persistState(state)) return;
+  $("brand-dialog").close();
+  renderAll();
+  toast(id ? "Marca guardada." : "Marca agregada.");
+});
+function deleteBrand(id) {
+  const state = readState();
+  const used = listProducts(state).some(product => product.brand === id);
+  if (used) return toast("No se puede eliminar: hay productos asignados a esta marca. Reasigna o elimina esos productos primero.", true);
+  if (!confirm("¿Eliminar esta marca personalizada?")) return;
+  state.customBrands = (state.customBrands || []).filter(brand => brand.id !== id);
+  if (state.brandEdits) delete state.brandEdits[id];
+  state.inactiveBrands = (state.inactiveBrands || []).filter(brandId => brandId !== id);
+  if (!persistState(state)) return;
+  renderAll();
+  toast("Marca eliminada.");
+}
+
+/* ---------- campaigns ---------- */
+function campaignsList(state = readState()) {
+  return (state.campaigns || defaultCampaigns).map(campaign => ({...campaign}));
+}
+function renderCampaigns() {
+  const state = readState();
+  const root = $("campaign-list");
+  root.replaceChildren();
+  const campaigns = campaignsList(state);
+  if (!campaigns.length) {
+    root.append(el("p", "No hay promociones. Agrega una o restablece la demostración.", "empty"));
+    return;
+  }
+  for (const campaign of campaigns) {
+    const card = el("article", undefined, "item");
+    const head = el("div", undefined, "item-head");
+    const info = el("div");
+    info.append(el("strong", campaign.title));
+    if (campaign.sample) info.append(el("span", " Ejemplo", "chip"));
+    head.append(info, el("span", campaign.active ? "Activa" : "Inactiva", "chip " + (campaign.active ? "on" : "off")));
+    card.append(head, el("p", campaign.description || "Sin descripción."));
+    card.append(el("p", `Marca: ${campaign.brand ? brandName(state, campaign.brand) : "General"} · Botón: ${campaign.cta || "Ver menú"}`, "muted"));
+    const actions = el("div", undefined, "row-actions");
+    actions.append(button("Editar", () => openCampaign(campaign.id)));
+    actions.append(button(campaign.active ? "Desactivar" : "Activar", () => toggleCampaign(campaign.id)));
+    actions.append(button("Eliminar", () => deleteCampaign(campaign.id), "btn danger ghost"));
+    card.append(actions);
+    root.append(card);
+  }
+}
+function fillCampaignBrands(selected) {
+  const brands = listBrands();
+  $("campaign-brand").replaceChildren(new Option("General", ""), ...brands.map(brand => new Option(brand.name, brand.id)));
+  $("campaign-brand").value = brands.some(brand => brand.id === selected) ? selected : "";
+}
+function openCampaign(id) {
+  const state = readState();
+  const campaign = id ? campaignsList(state).find(item => item.id === id) : null;
+  $("campaign-form").reset();
+  $("campaign-id").value = campaign?.id || "";
+  $("campaign-dialog-title").textContent = campaign ? "Editar promoción" : "Nueva promoción";
+  fillCampaignBrands(campaign?.brand || "");
+  $("campaign-title").value = campaign?.title || "";
+  $("campaign-description").value = campaign?.description || "";
+  $("campaign-cta").value = campaign?.cta || "Ver menú";
+  $("campaign-image").value = campaign?.image || "";
+  $("campaign-active").checked = campaign ? campaign.active !== false : true;
+  $("campaign-delete").hidden = !campaign;
+  previewUpdaters["campaign-image-preview"]();
+  $("campaign-dialog").showModal();
+  $("campaign-title").focus();
+}
+$("new-campaign").addEventListener("click", () => openCampaign(""));
+$("campaign-delete").addEventListener("click", () => {
+  const id = $("campaign-id").value;
+  if (!id) return;
+  $("campaign-dialog").close();
+  deleteCampaign(id);
+});
+$("campaign-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const title = $("campaign-title").value.trim();
+  if (!title) return toast("El título es obligatorio.", true);
+  const id = $("campaign-id").value;
+  const state = readState();
+  const campaigns = campaignsList(state);
+  const payload = {
+    title,
+    description: $("campaign-description").value.trim(),
+    brand: $("campaign-brand").value,
+    cta: $("campaign-cta").value.trim() || "Ver menú",
+    image: $("campaign-image").value.trim(),
+    active: $("campaign-active").checked
+  };
+  const index = campaigns.findIndex(campaign => campaign.id === id);
+  if (index >= 0) campaigns[index] = {...campaigns[index], ...payload};
+  else campaigns.push({id: uid("campaign"), sample: false, ...payload});
+  state.campaigns = campaigns;
+  if (!persistState(state)) return;
+  $("campaign-dialog").close();
+  renderAll();
+  toast(id ? "Promoción guardada." : "Promoción agregada.");
+});
+function toggleCampaign(id) {
+  const state = readState();
+  const campaigns = campaignsList(state).map(campaign => campaign.id === id ? {...campaign, active: campaign.active === false} : campaign);
+  state.campaigns = campaigns;
+  if (!persistState(state)) return;
+  renderAll();
+}
+function deleteCampaign(id) {
+  if (!confirm("¿Eliminar esta promoción?")) return;
+  const state = readState();
+  state.campaigns = campaignsList(state).filter(campaign => campaign.id !== id);
+  if (!persistState(state)) return;
+  renderAll();
+  toast("Promoción eliminada.");
+}
+
+/* ---------- socials ---------- */
+function parseSocialUrl(value) {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!text || /\s/.test(text) || text.startsWith("//")) return null;
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(text) ? text : "https://" + text);
+    return url.protocol === "https:" && !url.username && !url.password && !url.port && url.hostname.includes(".") ? url : null;
+  } catch { return null; }
+}
+const legacySocialIds = ["instagram","facebook","tiktok","whatsapp","youtube","x","threads","telegram","linkedin","pinterest","discord"];
+function socialsList(state = readState()) {
+  const value = state.socials;
+  const entries = Array.isArray(value)
+    ? value
+    : legacySocialIds.filter(id => value?.[id]).map(id => ({id:"legacy-" + id, url:value[id], label:""}));
+  return entries.flatMap(entry => {
+    const url = parseSocialUrl(entry?.url);
+    if (!url) return [];
+    return [{id: typeof entry.id === "string" ? entry.id : uid("social"), url: url.href, label: typeof entry.label === "string" ? entry.label : ""}];
+  });
+}
+function socialName(entry) {
+  if (entry.label) return entry.label;
+  try {
+    const url = new URL(entry.url);
+    const host = url.hostname.replace(/^www\./, "");
+    const known = {
+      "instagram.com":"Instagram", "facebook.com":"Facebook", "tiktok.com":"TikTok",
+      "wa.me":"WhatsApp", "whatsapp.com":"WhatsApp", "youtube.com":"YouTube", "youtu.be":"YouTube",
+      "x.com":"X", "twitter.com":"X", "threads.net":"Threads", "telegram.me":"Telegram",
+      "t.me":"Telegram", "linkedin.com":"LinkedIn", "pinterest.com":"Pinterest", "discord.gg":"Discord", "discord.com":"Discord"
+    };
+    return known[host] || host;
+  } catch { return "Red social"; }
+}
+function renderSocials() {
+  const root = $("social-list");
+  const socials = socialsList();
+  root.replaceChildren();
+  if (!socials.length) {
+    root.append(el("p", "No hay redes sociales. Agrega una para mostrarla en la tienda.", "empty"));
+    return;
+  }
+  socials.forEach((social, index) => {
+    const row = el("div", undefined, "social-row");
+    const info = el("div");
+    info.style.minWidth = "0";
+    info.append(el("span", socialName(social), "social-name"), el("div", social.url, "social-url"));
+    const actions = el("div", undefined, "row-actions");
+    actions.append(button("Editar", () => openSocial(social.id)));
+    actions.append(button("Subir", () => moveSocial(index, -1), "btn small ghost"));
+    actions.append(button("Bajar", () => moveSocial(index, 1), "btn small ghost"));
+    actions.append(button("Eliminar", () => deleteSocial(social.id), "btn small danger ghost"));
+    row.append(info, actions);
+    root.append(row);
+  });
+}
+function openSocial(id) {
+  const social = id ? socialsList().find(item => item.id === id) : null;
+  $("social-form").reset();
+  $("social-id").value = social?.id || "";
+  $("social-dialog-title").textContent = social ? "Editar red social" : "Agregar red social";
+  $("social-url").value = social?.url || "";
+  $("social-label").value = social?.label || "";
+  $("social-delete").hidden = !social;
+  $("social-dialog").showModal();
+  $("social-url").focus();
+}
+$("new-social").addEventListener("click", () => openSocial(""));
+$("social-delete").addEventListener("click", () => {
+  const id = $("social-id").value;
+  if (!id) return;
+  $("social-dialog").close();
+  deleteSocial(id);
+});
+$("social-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const url = parseSocialUrl($("social-url").value);
+  if (!url) return toast("Escribe un enlace HTTPS válido (sin usuario, contraseña ni puerto).", true);
+  const id = $("social-id").value;
+  const state = readState();
+  const socials = socialsList(state);
+  const payload = {url: url.href, label: $("social-label").value.trim().slice(0, 60)};
+  const index = socials.findIndex(social => social.id === id);
+  if (index >= 0) socials[index] = {...socials[index], ...payload};
+  else socials.push({id: uid("social"), ...payload});
+  state.socials = socials;
+  if (!persistState(state)) return;
+  $("social-dialog").close();
+  renderAll();
+  toast(id ? "Red social guardada." : "Red social agregada.");
+});
+function moveSocial(index, delta) {
+  const state = readState();
+  const socials = socialsList(state);
+  const target = index + delta;
+  if (target < 0 || target >= socials.length) return;
+  [socials[index], socials[target]] = [socials[target], socials[index]];
+  state.socials = socials;
+  if (!persistState(state)) return;
+  renderAll();
+}
+function deleteSocial(id) {
+  if (!confirm("¿Eliminar esta red social?")) return;
+  const state = readState();
+  state.socials = socialsList(state).filter(social => social.id !== id);
+  if (!persistState(state)) return;
+  renderAll();
+  toast("Red social eliminada.");
+}
+
+/* ---------- hero ---------- */
+function fillHero() {
+  const state = readState();
+  const hero = state.heroSettings || {};
+  $("hero-title").value = hero.title || "";
+  $("hero-copy").value = hero.copy || "";
+  $("hero-image").value = hero.image || "";
+  previewUpdaters["hero-image-preview"]();
+}
+$("save-hero").addEventListener("click", () => {
+  const state = readState();
+  state.heroSettings = {
+    title: $("hero-title").value.trim().slice(0, 120),
+    copy: $("hero-copy").value.trim().slice(0, 300),
+    image: $("hero-image").value.trim()
+  };
+  if (!persistState(state)) return;
+  toast("Portada guardada. Recarga la tienda para verla.");
+});
+$("reset-hero").addEventListener("click", () => {
+  if (!confirm("¿Restaurar la portada original?")) return;
+  const state = readState();
+  delete state.heroSettings;
+  if (!persistState(state)) return;
+  fillHero();
+  toast("Portada restaurada.");
+});
+
+/* ---------- orders ---------- */
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("es-MX", {dateStyle:"medium", timeStyle:"short"});
+}
+function orderAmount(order) {
+  if (order.shipping === null) return "Por cotizar";
+  return money(order.amount);
+}
+function renderOrderCard(order) {
+  const card = el("article", undefined, "item");
+  const head = el("div", undefined, "item-head");
+  const title = el("div");
+  title.append(el("strong", order.id + " · " + orderAmount(order)));
+  const badge = el("span", order.state, "badge " + (stateClasses[order.state] || ""));
+  head.append(title, badge);
+  card.append(head);
+  const meta = el("div", undefined, "order-meta");
+  const date = formatDate(order.createdAt);
+  if (date) meta.append(el("span", "Fecha: " + date));
+  if (order.contact?.name) meta.append(el("span", "Cliente: " + order.contact.name));
+  if (order.contact?.phone) meta.append(el("span", "Teléfono: " + order.contact.phone));
+  if (order.contact?.address) meta.append(el("span", "Dirección: " + order.contact.address + (order.contact.reference ? " · " + order.contact.reference : "")));
+  if (order.payment?.method) meta.append(el("span", "Pago: " + order.payment.method + " · " + (order.payment.state || "pendiente")));
+  if (order.shipping !== undefined && order.shipping !== null) meta.append(el("span", "Envío: " + money(order.shipping)));
+  if (meta.childNodes.length) card.append(meta);
+  if (Array.isArray(order.lines) && order.lines.length) {
+    const lines = el("div", undefined, "order-lines");
+    for (const line of order.lines) {
+      const choices = Array.isArray(line.choices) && line.choices.length
+        ? " · " + line.choices.map(choice => Array.isArray(choice) ? choice.join(": ") : String(choice)).join(", ")
+        : "";
+      lines.append(el("div", `${line.qty || 1}× ${line.name}${line.brand ? " · " + line.brand : ""}${choices}`));
+    }
+    card.append(lines);
+  }
+  if (order.deliveryPoint && Number.isFinite(order.deliveryPoint.lat) && Number.isFinite(order.deliveryPoint.lng)) {
+    const link = el("a", "Ver ubicación de entrega", "link");
+    link.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(order.deliveryPoint.lat + "," + order.deliveryPoint.lng);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.style.display = "inline-block";
+    link.style.marginTop = "6px";
+    link.style.color = "var(--gold)";
+    card.append(link);
+  }
+  const actions = el("div", undefined, "row-actions");
+  if (order.state === "Por cotizar") {
+    const quote = el("div", undefined, "quote");
+    const input = el("input", undefined, "input");
+    input.type = "number";
+    input.min = "0";
+    input.step = "0.01";
+    input.value = "100";
+    input.setAttribute("aria-label", "Costo de envío en pesos");
+    quote.append(el("span", "Envío (MXN)"), input, button("Enviar cotización", () => {
+      const cents = centsFromInput(input.value, true);
+      if (cents === null) return toast("Escribe un costo de envío válido.", true);
+      const ok = updateOrder(order.id, current => {
+        const subtotal = Number.isFinite(current.subtotal) ? current.subtotal : Number(current.amount) || 0;
+        return {...current, subtotal, shipping: cents, amount: subtotal + cents, state: "Por confirmar"};
+      });
+      if (ok) toast("Cotización enviada. El cliente puede aceptarla en Mis pedidos.");
+    }, "btn primary small"));
+    actions.append(quote);
+  }
+  if (order.state === "Por confirmar") {
+    actions.append(button("Marcar pendiente", () => {
+      if (updateOrder(order.id, current => ({...current, state: "Pendiente"}))) toast("Pedido marcado como pendiente.");
+    }, "btn small"));
+  }
+  for (const next of nextStates[order.state] || []) {
+    actions.append(button(next, () => {
+      if (updateOrder(order.id, current => ({...current, state: next}))) toast(`Pedido ${order.id}: ${next}.`);
+    }, next === "Cancelado" ? "btn small danger" : "btn small"));
+  }
+  actions.append(button("Eliminar", () => {
+    if (confirm(`¿Eliminar el pedido ${order.id}?`)) removeOrder(order.id);
+  }, "btn small danger ghost"));
+  card.append(actions);
+  return card;
+}
+function renderOrders() {
+  const state = readState();
+  void state;
+  const {orders, history} = readOrderState();
+  const active = $("orders-active"), past = $("orders-history");
+  active.replaceChildren();
+  past.replaceChildren();
+  if (!orders.length) active.append(el("p", "No hay pedidos activos. Los pedidos nuevos aparecen aquí.", "empty"));
+  else for (const order of orders) active.append(renderOrderCard(order));
+  if (!history.length) past.append(el("p", "No hay pedidos en el historial.", "empty"));
+  else for (const order of history) past.append(renderOrderCard(order));
+}
+function updateOrder(id, updater) {
+  const state = readOrderState();
+  for (const bucket of ["orders", "history"]) {
+    const index = state[bucket].findIndex(order => order.id === id);
+    if (index < 0) continue;
+    const next = updater({...state[bucket][index]});
+    if (!next) return false;
+    state[bucket][index] = next;
+    if (!persistOrders(state)) return false;
+    renderAll();
+    return true;
+  }
+  return false;
+}
+function removeOrder(id) {
+  const state = readOrderState();
+  const next = {
+    orders: state.orders.filter(order => order.id !== id),
+    history: state.history.filter(order => order.id !== id)
+  };
+  if (!persistOrders(next)) return;
+  renderAll();
+  toast("Pedido eliminado.");
+}
+$("reload-orders").addEventListener("click", () => { renderOrders(); renderDashboard(); toast("Pedidos actualizados."); });
+
+/* ---------- backup ---------- */
+$("export-data").addEventListener("click", () => {
+  const payload = {
+    app: "medio-urbano-demo",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    state: readState(),
+    orders: readOrderState()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const link = el("a");
+  link.href = url;
+  link.download = "medio-urbano-respaldo-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Respaldo exportado.");
+});
+$("import-button").addEventListener("click", () => $("import-file").click());
+$("import-file").addEventListener("change", async () => {
+  const file = $("import-file").files?.[0];
+  $("import-file").value = "";
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); }
+  catch { return toast("El archivo no es un JSON válido.", true); }
+  const state = data?.state ?? data?.saved ?? data;
+  const orders = data?.orders;
+  if (!state || typeof state !== "object" || Array.isArray(state)) return toast("El archivo no tiene el formato esperado.", true);
+  if (!confirm("Esto reemplazará los datos actuales de este navegador. ¿Continuar?")) return;
+  if (!persistState(state)) return;
+  if (orders && Array.isArray(orders.orders) && Array.isArray(orders.history) && !persistOrders(orders)) return;
+  renderAll();
+  fillOperation();
+  fillHero();
+  toast("Respaldo importado.");
+});
+$("reset-demo").addEventListener("click", () => {
+  if (!confirm("Se borrarán todos los cambios guardados en este navegador (catálogo, marcas, promociones, redes, portada y pedidos). ¿Continuar?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(ORDER_KEY);
+  renderAll();
+  fillOperation();
+  fillHero();
+  toast("Demostración restablecida.");
+});
+
+/* ---------- render all ---------- */
+function renderAll() {
+  renderDashboard();
+  fillBrandFilter();
+  renderProducts();
+  renderBrands();
+  renderCampaigns();
+  renderSocials();
+  renderOrders();
+}
+function fillBrandFilter() {
+  const select = $("product-filter-brand");
+  const current = select.value;
+  const brands = listBrands();
+  select.replaceChildren(new Option("Todas las marcas", ""), ...brands.map(brand => new Option(brand.name, brand.id)));
+  select.value = brands.some(brand => brand.id === current) ? current : "";
+}
+
+/* ---------- events ---------- */
+$("product-search").addEventListener("input", renderProducts);
+$("product-filter-brand").addEventListener("change", renderProducts);
+document.addEventListener("click", event => {
+  const close = event.target.closest("[data-close]");
+  if (close) close.closest("dialog")?.close();
+});
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1) || "resumen"));
+window.addEventListener("storage", event => {
+  if (event.key === STORAGE_KEY || event.key === ORDER_KEY || event.key === null) {
+    renderAll();
+    if (currentTab === "resumen") fillOperation();
+    if (currentTab === "portada") fillHero();
+  }
+});
+
+/* ---------- init ---------- */
+wirePreview("product-image", "product-image-file", "product-image-preview", "product-image-clear");
+wirePreview("brand-cover", "brand-cover-file", "brand-cover-preview", "brand-cover-clear");
+wirePreview("brand-logo", "brand-logo-file", "brand-logo-preview", "brand-logo-clear");
+wirePreview("campaign-image", "campaign-image-file", "campaign-image-preview", "campaign-image-clear");
+wirePreview("hero-image", "hero-image-file", "hero-image-preview", "hero-image-clear");
+renderAll();
+fillOperation();
+showTab(location.hash.slice(1) || "resumen");
+</script>
 </body>
 </html>

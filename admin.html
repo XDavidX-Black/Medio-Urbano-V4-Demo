@@ -135,6 +135,10 @@ p{color:var(--muted)}
 .order-meta span{overflow-wrap:anywhere}
 .order-lines{margin-top:7px;font-size:13px;color:var(--text)}
 .order-lines div{padding:2px 0;border-top:1px solid #2b2923}
+.order-delivery{margin-top:7px;padding:8px 9px;background:#1e1c17;border:1px solid #3b362b;border-radius:8px;font-size:12px;color:var(--muted);display:grid;gap:3px}
+.order-delivery strong{color:var(--text);font-size:13px}
+.order-delivery span{overflow-wrap:anywhere}
+.order-delivery a,.order-delivery button{justify-self:start;color:var(--gold);font-weight:700;font-size:12px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .quote{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#221f18;border:1px solid #4b422c;border-radius:8px;padding:7px 8px;margin-top:7px}
 .quote .input{width:100px;min-height:35px;padding:5px 8px}
 .quote span{font-size:12px;font-weight:700;color:var(--muted)}
@@ -172,6 +176,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
 .ticket-line small{display:block;color:#5c574b;font-size:11px}
 .ticket-total{font-size:16px;font-weight:900}
 .ticket-foot{text-align:center;color:#5c574b;font-size:11px;margin-top:10px;line-height:1.45}
+.ticket-link{color:#7a5b12;font-weight:800;text-decoration:underline}
 .ticket-note{white-space:pre-wrap}
 @media print{.ticket{max-width:none;border-radius:0}}
 .lock-screen{position:fixed;inset:0;z-index:100;background:#151513f5;display:grid;place-items:center;padding:20px;backdrop-filter:blur(6px)}
@@ -583,6 +588,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
     <p class="help" id="ticket-help"></p>
   </div>
   <div class="dialog-foot">
+    <a class="btn" id="ticket-view" href="#" target="_blank" rel="noopener">Ver en línea</a>
     <button class="btn" type="button" id="ticket-copy">Copiar texto</button>
     <button class="btn" type="button" id="ticket-print">Imprimir ticket</button>
     <a class="btn primary" id="ticket-whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
@@ -1637,6 +1643,24 @@ function ticketRow(label, value) {
 function ticketDate(order) {
   return formatDate(order.createdAt) || formatDate(new Date().toISOString());
 }
+function base64UrlEncode(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function orderViewUrl(order) {
+  const payload = {
+    id: order.id, state: order.state, createdAt: order.createdAt,
+    amount: order.amount, subtotal: order.subtotal, shipping: order.shipping,
+    distanceKm: order.distanceKm, contact: order.contact, payment: order.payment,
+    lines: order.lines, notes: order.notes, deliveryPoint: order.deliveryPoint,
+    quotedAt: order.quotedAt
+  };
+  const url = new URL("index.html", location.href);
+  url.hash = "pedido=" + base64UrlEncode(JSON.stringify(payload));
+  return url.href;
+}
 function orderTicketText(order) {
   const payment = order.payment || {};
   const paid = payment.state === "confirmado";
@@ -1654,10 +1678,12 @@ function orderTicketText(order) {
   lines.push("");
   if (Number.isFinite(order.subtotal)) lines.push("Subtotal: " + money(order.subtotal));
   lines.push("Envío: " + (order.shipping === null || order.shipping === undefined ? "Por cotizar" : money(order.shipping)));
+  if (order.quotedAt) lines.push("Cotización: enviada " + formatDate(order.quotedAt));
   if (Number.isFinite(order.amount) && order.shipping !== null && order.shipping !== undefined) lines.push("*TOTAL: " + money(order.amount) + "*");
   lines.push("Pago: " + (payment.method || "Efectivo") + " · " + (paid ? "Pagado" : "Pendiente"));
   lines.push("Estado: " + order.state);
   if (order.notes) lines.push("", "Nota: " + order.notes);
+  lines.push("", "Ver pedido: " + orderViewUrl(order));
   lines.push("", "Gracias por tu compra. ¡Buen provecho!");
   return lines.join("\n");
 }
@@ -1688,6 +1714,7 @@ function buildTicket(order) {
   const totals = el("div");
   if (Number.isFinite(order.subtotal)) totals.append(ticketRow("Subtotal", money(order.subtotal)));
   totals.append(ticketRow("Envío", order.shipping === null || order.shipping === undefined ? "Por cotizar" : money(order.shipping)));
+  if (order.quotedAt) totals.append(ticketRow("Cotización", "Enviada " + formatDate(order.quotedAt)));
   if (Number.isFinite(order.amount) && order.shipping !== null && order.shipping !== undefined) {
     const total = el("div", undefined, "ticket-row ticket-total");
     total.append(el("span", "TOTAL"), el("span", money(order.amount)));
@@ -1697,6 +1724,13 @@ function buildTicket(order) {
   totals.append(ticketRow("Estado", order.state));
   ticket.append(totals, el("div", undefined, "ticket-sep"));
   if (order.notes) ticket.append(el("div", "Nota: " + order.notes, "ticket-foot ticket-note"));
+  const view = el("div", undefined, "ticket-foot");
+  const viewLink = el("a", "Ver pedido en línea", "ticket-link");
+  viewLink.href = orderViewUrl(order);
+  viewLink.target = "_blank";
+  viewLink.rel = "noopener noreferrer";
+  view.append(viewLink);
+  ticket.append(view);
   ticket.append(el("div", "Gracias por tu compra. ¡Buen provecho!", "ticket-foot"));
   return ticket;
 }
@@ -1722,9 +1756,10 @@ function openTicket(id) {
   const link = $("ticket-whatsapp");
   link.href = ticketWhatsAppHref(order);
   link.textContent = number ? "Enviar por WhatsApp" : "Enviar sin número fijo";
+  $("ticket-view").href = orderViewUrl(order);
   $("ticket-help").textContent = number
-    ? "Se abrirá WhatsApp con el ticket escrito para el número " + number + ". Revisa el mensaje antes de enviarlo."
-    : "El pedido no tiene teléfono. Se abrirá WhatsApp para que elijas el contacto; el ticket ya va escrito.";
+    ? "Se abrirá WhatsApp con el ticket escrito para el número " + number + ", incluido el enlace para ver el pedido. Revisa el mensaje antes de enviarlo."
+    : "El pedido no tiene teléfono. Se abrirá WhatsApp para que elijas el contacto; el ticket y el enlace del pedido ya van escritos.";
   $("ticket-dialog").showModal();
 }
 function printTicket() {
@@ -1737,7 +1772,7 @@ function printTicket() {
     + "body{margin:0;padding:12px;background:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:#1c1a16}"
     + ".ticket{max-width:360px;margin:0 auto}"
     + ".ticket-head{text-align:center;display:grid;gap:1px;margin-bottom:4px}.ticket-brand{font-size:18px;font-weight:900;letter-spacing:.14em}.ticket-sub{font-size:11px;color:#5c574b;letter-spacing:.08em;text-transform:uppercase}.ticket-id{font-weight:800;margin-top:3px}"
-    + ".ticket-sep{border-top:1px dashed #9c937f;margin:9px 0}.ticket-row{display:flex;justify-content:space-between;gap:14px}.ticket-line{padding:3px 0}.ticket-line small{display:block;color:#5c574b;font-size:11px}.ticket-total{font-size:16px;font-weight:900}.ticket-foot{text-align:center;color:#5c574b;font-size:11px;margin-top:10px}"
+    + ".ticket-sep{border-top:1px dashed #9c937f;margin:9px 0}.ticket-row{display:flex;justify-content:space-between;gap:14px}.ticket-line{padding:3px 0}.ticket-line small{display:block;color:#5c574b;font-size:11px}.ticket-total{font-size:16px;font-weight:900}.ticket-foot{text-align:center;color:#5c574b;font-size:11px;margin-top:10px}.ticket-link{color:#7a5b12;font-weight:800;text-decoration:underline}"
     + "</style></head><body>" + node.outerHTML + "</body></html>";
   frame.addEventListener("load", () => {
     try { frame.contentWindow.focus(); frame.contentWindow.print(); }
@@ -1795,17 +1830,48 @@ function renderOrderCard(order) {
     }
     card.append(lines);
   }
-  if (order.deliveryPoint && Number.isFinite(order.deliveryPoint.lat) && Number.isFinite(order.deliveryPoint.lng)) {
-    const link = el("a", "Ver ubicación de entrega", "link");
-    link.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(order.deliveryPoint.lat + "," + order.deliveryPoint.lng);
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.style.display = "inline-block";
-    link.style.marginTop = "6px";
-    link.style.color = "var(--gold)";
-    card.append(link);
+  const address = order.contact?.address;
+  const reference = order.contact?.reference;
+  const hasPoint = order.deliveryPoint && Number.isFinite(order.deliveryPoint.lat) && Number.isFinite(order.deliveryPoint.lng);
+  if (address || hasPoint || Number.isFinite(order.distanceKm)) {
+    const delivery = el("div", undefined, "order-delivery");
+    delivery.append(el("strong", "Entrega"));
+    if (address) delivery.append(el("span", address + (reference ? " · " + reference : "")));
+    if (Number.isFinite(order.distanceKm)) {
+      delivery.append(el("span", "Distancia: " + new Intl.NumberFormat("es-MX", {maximumFractionDigits: 2}).format(order.distanceKm) + " km"));
+    }
+    if (hasPoint) {
+      delivery.append(el("span", "Ubicación: " + order.deliveryPoint.lat.toFixed(5) + ", " + order.deliveryPoint.lng.toFixed(5)));
+      const map = el("a", "Abrir ubicación en el mapa");
+      map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(order.deliveryPoint.lat + "," + order.deliveryPoint.lng);
+      map.target = "_blank";
+      map.rel = "noopener noreferrer";
+      delivery.append(map);
+    } else if (address) {
+      const map = el("a", "Buscar dirección en el mapa");
+      map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address + (reference ? ", " + reference : ""));
+      map.target = "_blank";
+      map.rel = "noopener noreferrer";
+      delivery.append(map);
+    }
+    if (address) {
+      delivery.append(button("Copiar dirección", async () => {
+        try {
+          await navigator.clipboard.writeText(address + (reference ? " · " + reference : ""));
+          toast("Dirección copiada.");
+        } catch {
+          toast("No se pudo copiar la dirección.", true);
+        }
+      }));
+    }
+    card.append(delivery);
   }
   const actions = el("div", undefined, "row-actions");
+  const viewOrder = el("a", "Ver pedido", "btn small ghost");
+  viewOrder.href = orderViewUrl(order);
+  viewOrder.target = "_blank";
+  viewOrder.rel = "noopener noreferrer";
+  actions.append(viewOrder);
   actions.append(button("Ticket", () => openTicket(order.id), "btn small"));
   if (order.state === "Por cotizar") {
     const quote = el("div", undefined, "quote");
@@ -1813,16 +1879,19 @@ function renderOrderCard(order) {
     input.type = "number";
     input.min = "0";
     input.step = "0.01";
-    input.value = "100";
+    input.value = Number.isFinite(order.distanceKm) && order.distanceKm <= 5 ? "50" : "100";
     input.setAttribute("aria-label", "Costo de envío en pesos");
     quote.append(el("span", "Envío (MXN)"), input, button("Enviar cotización", () => {
       const cents = centsFromInput(input.value, true);
       if (cents === null) return toast("Escribe un costo de envío válido.", true);
       const ok = updateOrder(order.id, current => {
         const subtotal = Number.isFinite(current.subtotal) ? current.subtotal : Number(current.amount) || 0;
-        return {...current, subtotal, shipping: cents, amount: subtotal + cents, state: "Por confirmar"};
+        return {...current, subtotal, shipping: cents, amount: subtotal + cents, state: "Por confirmar", quotedAt: new Date().toISOString()};
       });
-      if (ok) toast("Cotización enviada. El cliente puede aceptarla en Mis pedidos.");
+      if (ok) {
+        toast("Cotización enviada y agregada al ticket.");
+        openTicket(order.id);
+      }
     }, "btn primary small"));
     actions.append(quote);
   }

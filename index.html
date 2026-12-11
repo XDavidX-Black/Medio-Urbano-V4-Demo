@@ -374,6 +374,10 @@ td .btn{white-space:nowrap}
  <div class="dialog-title"><h2 id="tracking-title">Mis pedidos</h2><button class="close" data-close type="button" aria-label="Cerrar">×</button></div>
  <div id="tracking-content"></div>
 </dialog>
+<dialog id="order-view-dialog" aria-labelledby="order-view-title">
+ <div class="dialog-title"><h2 id="order-view-title">Tu pedido</h2><button class="close" data-close type="button" aria-label="Cerrar">×</button></div>
+ <div id="order-view-content"></div>
+</dialog>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -1236,6 +1240,105 @@ function renderTracking() {
   target.append(group);
  }
 }
+function base64UrlDecode(value) {
+ const normalized = String(value).replace(/-/g,"+").replace(/_/g,"/");
+ const padded = normalized + "===".slice((normalized.length + 3) % 4);
+ const binary = atob(padded);
+ return new TextDecoder().decode(Uint8Array.from(binary,character => character.charCodeAt(0)));
+}
+function sharedOrder() {
+ if (!location.hash.startsWith("#pedido=")) return null;
+ try {
+  const order = JSON.parse(base64UrlDecode(location.hash.slice(8)));
+  return order && typeof order === "object" && typeof order.id === "string" ? order : null;
+ } catch {
+  return null;
+ }
+}
+function orderSection(title) {
+ const section = el("section",undefined,"order-sheet-section");
+ if (title) section.append(el("h3",title));
+ return section;
+}
+function formatSharedDate(value) {
+ if (!value) return "";
+ const date = new Date(value);
+ return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"});
+}
+function renderSharedOrder() {
+ const target = $("order-view-content");
+ target.replaceChildren();
+ const order = sharedOrder();
+ if (!order) {
+  target.append(el("p","Este enlace no contiene un pedido válido. Pide que te compartan el ticket de nuevo.","empty"));
+ } else {
+  const sheet = el("div",undefined,"order-sheet");
+  const head = orderSection();
+  const main = el("div",undefined,"order-sheet-main");
+  main.append(el("strong",order.id),badge(order.state));
+  head.append(main);
+  const date = formatSharedDate(order.createdAt);
+  if (date) head.append(el("p",date,"order-subtext"));
+  head.append(el("p","Total: " + displayOrderAmount(order),"order-subtext"));
+  sheet.append(head);
+
+  const contact = order.contact || {};
+  if (contact.name || contact.address || contact.reference || order.deliveryPoint) {
+   const delivery = orderSection("Entrega");
+   const list = el("dl");
+   if (contact.name) list.append(el("dt","Cliente"),el("dd",contact.name));
+   if (contact.address) list.append(el("dt","Dirección"),el("dd",contact.address));
+   if (contact.reference) list.append(el("dt","Referencia"),el("dd",contact.reference));
+   if (Number.isFinite(order.distanceKm)) list.append(el("dt","Distancia"),el("dd",distanceText(order.distanceKm)));
+   delivery.append(list);
+   const map = deliveryMapLink(order.deliveryPoint);
+   if (map) delivery.append(map);
+   sheet.append(delivery);
+  }
+
+  if (Array.isArray(order.lines) && order.lines.length) {
+   const products = orderSection("Productos");
+   for (const [name,lines] of groupByBrand(order.lines)) {
+    const group = el("div",undefined,"cart-group");
+    group.append(el("h3",name));
+    for (const line of lines) {
+     const row = el("div",undefined,"cart-row");
+     const copy = el("div");
+     copy.append(el("strong",orderLineLabel(line)));
+     if (Number.isFinite(line.unitPrice)) copy.append(el("p",mxn(line.unitPrice * (line.qty || 1)),"order-subtext"));
+     row.append(copy);
+     group.append(row);
+    }
+    products.append(group);
+   }
+   sheet.append(products);
+  }
+
+  const summary = orderSection("Resumen");
+  summary.append(totalBlock({subtotal: order.subtotal, shipping: order.shipping, total: order.amount}));
+  if (order.quotedAt) summary.append(el("p","Cotización enviada: " + formatSharedDate(order.quotedAt),"order-subtext"));
+  if (order.payment) summary.append(el("p",(order.payment.method || "Efectivo") + " · " + describePayment(order.payment.state),"order-subtext"));
+  else summary.append(el("p","Pago pendiente de confirmar","order-subtext"));
+  sheet.append(summary);
+
+  if (order.notes) {
+   const notes = orderSection("Nota");
+   notes.append(el("p",order.notes));
+   sheet.append(notes);
+  }
+
+  const actions = orderSection();
+  actions.append(button("Seguir comprando",() => {
+   $("order-view-dialog").close();
+   window.history.replaceState(null,"","#menu");
+   route();
+  },"btn primary"));
+  actions.append(el("p","Este enlace muestra el pedido al momento de enviarse. Para cambios, contacta al negocio.","order-subtext"));
+  sheet.append(actions);
+  target.append(sheet);
+ }
+ if (!$("order-view-dialog").open) $("order-view-dialog").showModal();
+}
 function groupByBrand(lines) {
  const groups = new Map();
  for (const line of lines) {
@@ -1245,6 +1348,8 @@ function groupByBrand(lines) {
  return groups;
 }
 function route() {
+ const shared = location.hash.startsWith("#pedido=");
+ if (!shared && $("order-view-dialog").open) $("order-view-dialog").close();
  $("store-closed").hidden = storeOpen;
   $("promotion").hidden = !promotion.enabled || !promotion.text;
   $("promotion").textContent = promotion.text;
@@ -1255,6 +1360,10 @@ function route() {
   renderGallery();
   renderSocials();
   renderCart();
+  if (shared) {
+   renderSharedOrder();
+   return;
+  }
   if (["#inicio","#promociones","#marcas","#menu","#galeria","#redes"].includes(location.hash)) {
    requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
   }
@@ -1294,6 +1403,9 @@ $("delivery-confirm").addEventListener("click",() => {
 });
 $("cart-back").addEventListener("click",() => {$("checkout-dialog").close();$("cart-dialog").showModal();});
 $("tracking-open").addEventListener("click",() => {renderTracking();$("tracking-dialog").showModal();});
+$("order-view-dialog").addEventListener("close",() => {
+ if (location.hash.startsWith("#pedido=")) window.history.replaceState(null,"","#menu");
+});
 $("checkout-form").addEventListener("submit",async event => {
  event.preventDefault();
  if (submittingOrder) return;

@@ -65,6 +65,10 @@ p{color:var(--muted)}
 .brand{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:0;overflow:hidden;transition:transform .15s,border-color .15s}
 .brand:hover,.brand[aria-pressed=true]{border-color:var(--gold)}
 .brand:hover{transform:translateY(-2px)}
+.brand:disabled{opacity:.55;cursor:not-allowed}
+.brand:disabled:hover{transform:none;border-color:var(--line)}
+.brand-closed .brand-label{border-top-color:#5d3a35}
+.brand-closed .brand-label small{color:#d7978d}
 .brand img{width:100%;aspect-ratio:1.58;object-fit:cover}
 .brand-label{display:grid;gap:1px;padding:10px 11px 12px;border-top:2px solid var(--brand);overflow-wrap:anywhere}
 .brand-label strong{font-size:15px;line-height:1.3}
@@ -465,6 +469,7 @@ let detailOrderId = "";
 let submittingOrder = false;
 let productEdits = saved.productEdits || {};
 let customProducts = saved.customProducts || [];
+let productOrder = Array.isArray(saved.productOrder) ? saved.productOrder : [];
 let brandEdits = restoreBrandEdits(saved);
 let customBrands = saved.customBrands || [];
 let inactiveBrands = saved.inactiveBrands || [];
@@ -484,9 +489,62 @@ const money = new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"});
 const mxn = cents => money.format(cents / 100);
 const brands = () => [...defaultBrands,...customBrands].map(entry => ({...entry,...brandEdits[entry.id]}));
 const brand = id => brands().find(entry => entry.id === id);
-const products = () => [...defaultProducts,...customProducts].map(entry => ({active:true,...entry,...productEdits[entry.id]}));
+const products = () => {
+ const all = [...defaultProducts,...customProducts].map(entry => ({active:true,...entry,...productEdits[entry.id]}));
+ if (!productOrder.length) return all;
+ const rank = new Map(productOrder.map((id,index) => [id,index]));
+ return all.map((product,index) => ({product,index})).sort((a,b) => {
+  const rankA = rank.has(a.product.id) ? rank.get(a.product.id) : Number.MAX_SAFE_INTEGER;
+  const rankB = rank.has(b.product.id) ? rank.get(b.product.id) : Number.MAX_SAFE_INTEGER;
+  return rankA === rankB ? a.index - b.index : rankA - rankB;
+ }).map(entry => entry.product);
+};
 const byId = id => products().find(entry => entry.id === id);
 const activeBrand = id => !inactiveBrands.includes(id);
+function clockMinutes(value) {
+ const match = /^(\d{2}):(\d{2})$/.exec(String(value || ""));
+ if (!match) return null;
+ const hours = Number(match[1]),minutes = Number(match[2]);
+ return hours <= 23 && minutes <= 59 ? hours * 60 + minutes : null;
+}
+function brandOpenAt(entry,now = new Date()) {
+ const hours = entry?.hours;
+ if (!hours || hours.enabled !== true || !Array.isArray(hours.days)) return true;
+ const day = now.getDay();
+ const minutes = now.getHours() * 60 + now.getMinutes();
+ const inWindow = schedule => {
+  if (!schedule || schedule.closed) return false;
+  const open = clockMinutes(schedule.open),close = clockMinutes(schedule.close);
+  if (open === null || close === null || open === close) return false;
+  return open < close ? minutes >= open && minutes < close : minutes >= open || minutes < close;
+ };
+ if (inWindow(hours.days[day])) return true;
+ const previous = hours.days[(day + 6) % 7];
+ const previousOpen = clockMinutes(previous?.open),previousClose = clockMinutes(previous?.close);
+ return !previous?.closed && previousOpen !== null && previousClose !== null && previousOpen > previousClose && minutes < previousClose;
+}
+function nextOpeningLabel(entry,now = new Date()) {
+ const hours = entry?.hours;
+ if (!hours || hours.enabled !== true || !Array.isArray(hours.days)) return "";
+ const names = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+ const today = now.getDay();
+ const minutes = now.getHours() * 60 + now.getMinutes();
+ const todaySchedule = hours.days[today];
+ if (todaySchedule && !todaySchedule.closed) {
+  const open = clockMinutes(todaySchedule.open),close = clockMinutes(todaySchedule.close);
+  if (open !== null && close !== null && open !== close) {
+   if (open < close && minutes < open) return "abre hoy " + todaySchedule.open;
+   if (open > close && minutes >= close && minutes < open) return "abre hoy " + todaySchedule.open;
+  }
+ }
+ const tomorrow = hours.days[(today + 1) % 7];
+ if (tomorrow && !tomorrow.closed && clockMinutes(tomorrow.open) !== null) return "abre mañana " + tomorrow.open;
+ for (let offset = 2; offset < 8; offset++) {
+  const day = (today + offset) % 7,schedule = hours.days[day];
+  if (schedule && !schedule.closed && clockMinutes(schedule.open) !== null) return "abre el " + names[day] + " " + schedule.open;
+ }
+ return "";
+}
 const orderList = () => [...orders,...history];
 const fold = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function readOrderState() {
@@ -598,11 +656,15 @@ const brandPosters = {
 
 function renderBrands() {
  const cards = brands().filter(item => activeBrand(item.id)).map(item => {
+  const openNow = brandOpenAt(item);
   const control = button("",() => changeBrand(item.id,true),"brand");
+  control.disabled = !openNow;
+  if (!openNow) control.classList.add("brand-closed");
   control.style.setProperty("--brand",item.color);
   control.setAttribute("aria-pressed",String(item.id === selectedBrand));
+  control.setAttribute("aria-label",openNow ? item.name : item.name + ". Cerrada ahora. " + nextOpeningLabel(item));
   const label = el("span",undefined,"brand-label");
-  label.append(el("strong",item.name),el("small",item.description));
+  label.append(el("strong",item.name),el("small",openNow ? item.description : "Cerrado ahora · " + nextOpeningLabel(item)));
   const visual = el("span",undefined,"brand-visual");
   // Entre Calles uses its published poster on the storefront card, even with older saved art.
   const usePoster = item.id === "cafeteria" || (!item.cover && !item.logo);
@@ -669,9 +731,11 @@ function renderMenu() {
   card.tabIndex = -1;
   const content = el("div",undefined,"product-content");
   const foot = el("div",undefined,"product-foot");
-  const action = item.soldOut ? "Agotado" : !storeOpen ? "Tienda cerrada" : item.optionGroups?.length ? "Elegir opciones" : "Agregar";
+  const brandClosed = !brandOpenAt(brand(item.brand));
+  const action = item.soldOut ? "Agotado" : !storeOpen ? "Tienda cerrada" : brandClosed ? "Cerrado ahora" : item.optionGroups?.length ? "Elegir opciones" : "Agregar";
   const add = button(action,() => addItem(item),"btn primary");
-  add.disabled = item.soldOut || !storeOpen;
+  add.disabled = item.soldOut || !storeOpen || brandClosed;
+  if (brandClosed) add.title = brand(item.brand).name + " " + nextOpeningLabel(brand(item.brand));
   add.setAttribute("aria-label",action + " · " + item.name);
   foot.append(el("strong",mxn(item.price),"price"),add);
   content.append(el("span",brand(item.brand).name,"brand-tag"),el("h3",item.name),el("p",item.description),foot);
@@ -815,7 +879,7 @@ function renderHero() {
  if (image.getAttribute("src") !== src) image.src = src;
 }
 function availableToOrder(product) {
- return product?.active && !product.soldOut && activeBrand(product.brand);
+ return product?.active && !product.soldOut && activeBrand(product.brand) && brandOpenAt(brand(product.brand));
 }
 function variantLabel(choices) {
  return choices?.map(([name,value]) => name + ": " + value).join(" · ") || "";
@@ -1308,14 +1372,17 @@ window.addEventListener("storage",event => {
  if (event.key === storageKey) {
   const latest = restore();
   const previous = JSON.parse(event.oldValue || "{}") || {};
-  const relevant = ["storeOpen","inactiveBrands","productEdits","customProducts","deliveryOrigin"];
+  const relevant = ["storeOpen","inactiveBrands","productEdits","customProducts","brandEdits","customBrands","productOrder","deliveryOrigin"];
   if (!relevant.some(key => JSON.stringify(latest[key]) !== JSON.stringify(previous[key]))) return;
   storeOpen = latest.storeOpen !== false;
   inactiveBrands = latest.inactiveBrands || [];
   productEdits = latest.productEdits || {};
   customProducts = latest.customProducts || [];
+  brandEdits = restoreBrandEdits(latest);
+  customBrands = latest.customBrands || [];
+  productOrder = Array.isArray(latest.productOrder) ? latest.productOrder : [];
   deliveryOrigin = validDeliveryPoint(latest.deliveryOrigin) ? latest.deliveryOrigin : demoDeliveryOrigin;
-  if (selectedBrand && !activeBrand(selectedBrand)) selectedBrand = "";
+  if (selectedBrand && (!activeBrand(selectedBrand) || !brandOpenAt(brand(selectedBrand)))) selectedBrand = "";
   if (!$("storefront").hidden) route();
  }
 });

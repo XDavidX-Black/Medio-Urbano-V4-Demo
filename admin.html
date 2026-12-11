@@ -81,6 +81,14 @@ p{color:var(--muted)}
 .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:var(--text)}
 .check input{width:17px;height:17px;accent-color:var(--gold)}
+.hours-box{border:1px solid var(--line);border-radius:9px;background:#191917;padding:11px;display:grid;gap:9px}
+.hours-days{display:grid;gap:6px}
+.hours-day{display:grid;grid-template-columns:74px minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.hours-day-name{font-size:12px;font-weight:750;color:var(--muted)}
+.hours-day .input{min-height:34px;padding:5px 8px;font-size:13px}
+.hours-day .check{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.hours-day .check input{width:15px;height:15px}
+.hours-day[data-closed="true"] .input{opacity:.4}
 .switch-row{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#191917}
 .switch-row strong{display:block;font-size:14px}
 .switch-row small{display:block;color:var(--muted);font-size:12px;font-weight:500}
@@ -109,6 +117,14 @@ p{color:var(--muted)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
 .toolbar .field{flex:1 1 180px}
 .toolbar .input{min-height:42px}
+.product-groups{display:grid;gap:12px}
+.product-group{background:#1b1b19;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.product-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;padding:0 2px 9px;border-bottom:1px solid var(--line)}
+.product-group-title{display:flex;align-items:center;gap:10px;min-width:0}
+.product-dot{width:12px;height:12px;border-radius:4px;flex:none;background:#8a8578}
+.product-group-name{font-size:17px;letter-spacing:-.025em;line-height:1.15;overflow-wrap:anywhere}
+.product-group-desc{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.product-group-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .items{display:grid;gap:10px}
 .item{border:1px solid var(--line);border-radius:10px;background:#191917;padding:12px;min-width:0}
 .item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
@@ -122,6 +138,9 @@ p{color:var(--muted)}
 .quote{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#221f18;border:1px solid #4b422c;border-radius:8px;padding:7px 8px;margin-top:7px}
 .quote .input{width:100px;min-height:35px;padding:5px 8px}
 .quote span{font-size:12px;font-weight:700;color:var(--muted)}
+.order-item-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;background:#191917;padding:8px}
+.order-item-row .input{flex:1 1 200px}
+.order-item-row .input.qty{flex:0 0 92px;width:92px}
 .badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;background:#372c15;color:#f7d273;white-space:nowrap}
 .badge.delivered{background:#263929;color:#b8ddbc}
 .badge.canceled{background:#3b2421;color:#f7aeaa}
@@ -142,8 +161,27 @@ dialog::backdrop{background:#000a}
 .toast.error{background:#3b2421;border-color:#7d4b44;color:#ffd6d1}
 .help{font-size:12px;color:#9f988a;line-height:1.45}
 code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
+.ticket{background:#fbf7ec;color:#1c1a16;border-radius:10px;padding:18px 18px 20px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;max-width:430px;margin:0 auto}
+.ticket-head{text-align:center;display:grid;gap:1px;margin-bottom:4px}
+.ticket-brand{font-size:18px;font-weight:900;letter-spacing:.14em}
+.ticket-sub{font-size:11px;color:#5c574b;letter-spacing:.08em;text-transform:uppercase}
+.ticket-id{font-weight:800;margin-top:3px}
+.ticket-sep{border-top:1px dashed #9c937f;margin:9px 0}
+.ticket-row{display:flex;justify-content:space-between;gap:14px}
+.ticket-line{padding:3px 0}
+.ticket-line small{display:block;color:#5c574b;font-size:11px}
+.ticket-total{font-size:16px;font-weight:900}
+.ticket-foot{text-align:center;color:#5c574b;font-size:11px;margin-top:10px;line-height:1.45}
+.ticket-note{white-space:pre-wrap}
+@media print{.ticket{max-width:none;border-radius:0}}
+.lock-screen{position:fixed;inset:0;z-index:100;background:#151513f5;display:grid;place-items:center;padding:20px;backdrop-filter:blur(6px)}
+.lock-card{width:min(100%,400px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:14px;text-align:center}
+.lock-card img{width:62px;height:52px;object-fit:contain;margin:0 auto}
+.lock-card .field{text-align:left}
+.lock-card h2{font-size:22px}
 @media(max-width:980px){.shell{grid-template-columns:minmax(0,1fr);gap:14px}.tabs{position:static;display:flex;overflow:auto;padding:6px}.tab-btn{min-width:max-content}.tab-count{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2{grid-template-columns:1fr}.row-card{grid-template-columns:1fr}.row-actions{justify-content:flex-start}}
 @media(max-width:560px){.container{width:min(100% - 24px,1280px)}.topbar-inner{gap:9px}.brand strong{font-size:14px}.top-actions .btn{min-height:38px;padding:6px 10px}.metrics{grid-template-columns:1fr 1fr}.field-row{grid-template-columns:1fr}.order-meta{grid-template-columns:1fr}.dialog-foot{justify-content:stretch}.dialog-foot .btn{flex:1}}
+@media(max-width:560px){.hours-day{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr)}.hours-day .check{grid-column:2/-1;justify-self:start}}
 </style>
 </head>
 <body>
@@ -220,7 +258,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
         <div>
           <p class="eyebrow">Catálogo</p>
           <h1 id="productos-title">Productos</h1>
-          <p>Edita el menú de la demostración. Los productos nuevos se guardan como productos personalizados.</p>
+          <p>Edita el menú de la demostración agrupado por marca. Los productos nuevos se guardan como productos personalizados.</p>
         </div>
         <div class="page-actions">
           <button class="btn primary" type="button" id="new-product">+ Nuevo producto</button>
@@ -230,7 +268,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
         <label class="field">Buscar<input class="input" id="product-search" type="search" placeholder="Nombre, categoría o marca"></label>
         <label class="field">Marca<select class="input" id="product-filter-brand"><option value="">Todas las marcas</option></select></label>
       </div>
-      <div class="list" id="product-list"></div>
+      <div class="product-groups" id="product-list"></div>
     </section>
 
     <section class="panel-tab" id="tab-marcas" aria-labelledby="marcas-title">
@@ -252,14 +290,30 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
         <div>
           <p class="eyebrow">Operación</p>
           <h1 id="pedidos-title">Pedidos</h1>
-          <p>Cambia estados, cotiza envíos y elimina pedidos de prueba.</p>
+          <p>Cambia estados, cotiza envíos, crea pedidos manuales y genera el ticket para imprimir o enviar por WhatsApp.</p>
         </div>
         <div class="page-actions">
+          <button class="btn primary" type="button" id="new-order">+ Nuevo pedido</button>
           <button class="btn" type="button" id="reload-orders">Actualizar</button>
         </div>
       </div>
+      <div class="toolbar">
+        <label class="field">Buscar pedido<input class="input" id="order-search" type="search" placeholder="ID, cliente, teléfono o producto"></label>
+        <label class="field">Estado
+          <select class="input" id="order-filter-state">
+            <option value="">Todos los estados</option>
+            <option>Por cotizar</option>
+            <option>Por confirmar</option>
+            <option>Pendiente</option>
+            <option>Preparando</option>
+            <option>En reparto</option>
+            <option>Entregado</option>
+            <option>Cancelado</option>
+          </select>
+        </label>
+      </div>
       <section class="card">
-        <div class="card-head"><div><h2>Pedidos activos</h2><p>Los pedidos que confirmaste en la tienda.</p></div></div>
+        <div class="card-head"><div><h2>Pedidos activos</h2><p>Los pedidos que confirmaste en la tienda o creaste a mano.</p></div></div>
         <div class="list" id="orders-active"></div>
       </section>
       <section class="card">
@@ -351,6 +405,15 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
           </div>
           <p class="help">El respaldo incluye catálogo, marcas, promociones, redes, portada y pedidos de prueba. No incluye los datos internos del navegador ni credenciales.</p>
           <div class="card" style="background:#191917">
+            <h3>Contraseña del panel</h3>
+            <p class="help" id="lock-status">Sin contraseña. Cualquiera con el enlace puede abrir el panel en este navegador.</p>
+            <div class="page-actions">
+              <button class="btn" type="button" id="lock-set">Establecer contraseña</button>
+              <button class="btn ghost" type="button" id="lock-remove" hidden>Quitar contraseña</button>
+            </div>
+            <p class="help">La contraseña protege la entrada al panel en este navegador. No cifra los datos ni sustituye una cuenta real.</p>
+          </div>
+          <div class="card" style="background:#191917">
             <h3>Restablecer demostración</h3>
             <p class="help">Borra todos los cambios de este navegador y vuelve a los datos originales de la demo.</p>
             <div><button class="btn danger" type="button" id="reset-demo">Borrar cambios y restablecer</button></div>
@@ -363,6 +426,34 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
 </main>
 
 <div class="toast" id="toast" role="status" hidden></div>
+
+<div class="lock-screen" id="lock-screen" hidden>
+  <form class="lock-card" id="lock-screen-form">
+    <img src="assets/medio-urbano-mu.png" alt="">
+    <h2>Panel protegido</h2>
+    <p class="help">Escribe la contraseña para entrar al panel.</p>
+    <label class="field">Contraseña<input id="lock-screen-password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">Entrar</button>
+    <p class="help" id="lock-screen-error" role="alert"></p>
+  </form>
+</div>
+
+<dialog id="lock-dialog" aria-labelledby="lock-dialog-title">
+  <form id="lock-form">
+    <div class="dialog-head"><h2 id="lock-dialog-title">Contraseña del panel</h2><button class="close-x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="dialog-body">
+      <label class="field" id="lock-current-field">Contraseña actual<input id="lock-current" type="password" autocomplete="current-password"></label>
+      <label class="field" id="lock-new-field">Nueva contraseña<input id="lock-new" type="password" autocomplete="new-password" minlength="4"></label>
+      <label class="field" id="lock-confirm-field">Repite la nueva contraseña<input id="lock-confirm" type="password" autocomplete="new-password" minlength="4"></label>
+      <p class="help">Usa al menos 4 caracteres. Si olvidas la contraseña, puedes borrar los datos del navegador para este sitio y volver a empezar.</p>
+      <p class="help" id="lock-error" role="alert"></p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn primary" type="submit" id="lock-submit">Guardar contraseña</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="product-dialog" aria-labelledby="product-dialog-title">
   <form id="product-form">
@@ -417,6 +508,11 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
       </div>
       <label class="field">Descripción<textarea id="brand-description" maxlength="180"></textarea></label>
       <label class="check"><input type="checkbox" id="brand-active" checked> Marca activa</label>
+      <div class="hours-box">
+        <label class="check"><input type="checkbox" id="brand-hours-enabled"> Usar horario de atención</label>
+        <p class="help">Si está activo, la tienda muestra la marca como cerrada fuera de estas horas y no permite agregar sus productos.</p>
+        <div class="hours-days" id="brand-hours-days"></div>
+      </div>
       <p class="help">Las imágenes son opcionales. Si no pones portada ni logo, se usa el arte o las iniciales de la marca.</p>
       <div class="field-row">
         <label class="field">Portada (URL o ruta)<input id="brand-cover" maxlength="2000"></label>
@@ -480,10 +576,59 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
   </form>
 </dialog>
 
+<dialog id="ticket-dialog" aria-labelledby="ticket-dialog-title">
+  <div class="dialog-head"><h2 id="ticket-dialog-title">Ticket del pedido</h2><button class="close-x" type="button" data-close aria-label="Cerrar">×</button></div>
+  <div class="dialog-body">
+    <div id="ticket-body"></div>
+    <p class="help" id="ticket-help"></p>
+  </div>
+  <div class="dialog-foot">
+    <button class="btn" type="button" id="ticket-copy">Copiar texto</button>
+    <button class="btn" type="button" id="ticket-print">Imprimir ticket</button>
+    <a class="btn primary" id="ticket-whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  </div>
+</dialog>
+
+<dialog id="order-dialog" aria-labelledby="order-dialog-title">
+  <form id="order-form">
+    <div class="dialog-head"><h2 id="order-dialog-title">Nuevo pedido manual</h2><button class="close-x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="dialog-body">
+      <div class="field-row">
+        <label class="field">Cliente<input id="order-name" maxlength="80" required></label>
+        <label class="field">Teléfono<input id="order-phone" type="tel" maxlength="20" placeholder="10 dígitos"></label>
+      </div>
+      <div class="field-row">
+        <label class="field">Dirección<input id="order-address" maxlength="200" placeholder="Calle y número"></label>
+        <label class="field">Referencia<input id="order-reference" maxlength="120" placeholder="Opcional"></label>
+      </div>
+      <div class="field-row">
+        <label class="field">Forma de pago<select id="order-payment"><option>Efectivo</option><option>Transferencia</option></select></label>
+        <label class="field">Envío (MXN)<input id="order-shipping" type="number" min="0" step="0.01" placeholder="Vacío = por cotizar"></label>
+      </div>
+      <div>
+        <div class="card-head" style="margin-bottom:7px">
+          <h3>Productos</h3>
+          <button class="btn small" type="button" id="order-add-item">+ Agregar producto</button>
+        </div>
+        <div class="list" id="order-items"></div>
+        <p class="help" id="order-total-help">Subtotal: $0.00</p>
+      </div>
+      <label class="field">Nota para el ticket<textarea id="order-notes" maxlength="160" rows="2" placeholder="Opcional"></textarea></label>
+      <p class="help">Al guardar se genera el ticket del pedido para que lo imprimas o lo envíes por WhatsApp.</p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn primary" type="submit">Guardar y ver ticket</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 "use strict";
 const STORAGE_KEY = "medio-urbano-v4-html-demo-2";
 const ORDER_KEY = STORAGE_KEY + "-orders";
+const LOCK_KEY = "medio-urbano-admin-lock";
+const UNLOCK_KEY = "medio-urbano-admin-unlocked";
 const BRAND_NAMES_VERSION = 1;
 
 const defaultBrands = [
@@ -602,7 +747,19 @@ function listBrands(state = readState()) {
   return [...defaultBrands, ...(state.customBrands || [])].map(brand => ({...brand, ...edits[brand.id]}));
 }
 function listProducts(state = readState()) {
-  return [...defaultProducts, ...(state.customProducts || [])].map(product => ({active:true, ...product, ...(state.productEdits || {})[product.id]}));
+  const all = [...defaultProducts, ...(state.customProducts || [])]
+    .map(product => ({active:true, ...product, ...(state.productEdits || {})[product.id]}));
+  const order = Array.isArray(state.productOrder) ? state.productOrder : [];
+  if (!order.length) return all;
+  const rank = new Map(order.map((id, index) => [id, index]));
+  return all
+    .map((product, index) => ({product, index}))
+    .sort((a, b) => {
+      const rankA = rank.has(a.product.id) ? rank.get(a.product.id) : Number.MAX_SAFE_INTEGER;
+      const rankB = rank.has(b.product.id) ? rank.get(b.product.id) : Number.MAX_SAFE_INTEGER;
+      return rankA === rankB ? a.index - b.index : rankA - rankB;
+    })
+    .map(entry => entry.product);
 }
 function isCustomProduct(state, id) {
   return (state.customProducts || []).some(product => product.id === id);
@@ -649,6 +806,113 @@ function uniqueBrandId(state, base) {
   while (existing.has(id)) id = `${base}-${index++}`;
   return id;
 }
+
+/* ---------- brand hours ---------- */
+const DAY_NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const HOURS_DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function defaultBrandHours() {
+  return {enabled: false, days: Array.from({length: 7}, () => ({closed: false, open: "13:00", close: "22:00"}))};
+}
+function normalizedBrandHours(hours) {
+  const fallback = defaultBrandHours();
+  if (!hours || typeof hours !== "object") return fallback;
+  const days = Array.isArray(hours.days) ? hours.days : [];
+  return {
+    enabled: hours.enabled === true,
+    days: fallback.days.map((base, index) => {
+      const day = days[index] || {};
+      return {
+        closed: day.closed === true,
+        open: /^\d{2}:\d{2}$/.test(day.open || "") ? day.open : base.open,
+        close: /^\d{2}:\d{2}$/.test(day.close || "") ? day.close : base.close
+      };
+    })
+  };
+}
+function minutesFromTime(value) {
+  const [hours, minutes] = String(value || "").split(":").map(Number);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || hours > 23 || minutes > 59) return null;
+  return hours * 60 + minutes;
+}
+function brandOpenNow(brand, now = new Date()) {
+  const hours = normalizedBrandHours(brand?.hours);
+  if (!hours.enabled) return true;
+  const day = now.getDay();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const inWindow = schedule => {
+    if (!schedule || schedule.closed) return false;
+    const open = minutesFromTime(schedule.open);
+    const close = minutesFromTime(schedule.close);
+    if (open === null || close === null || open === close) return false;
+    return open < close ? minutes >= open && minutes < close : minutes >= open || minutes < close;
+  };
+  if (inWindow(hours.days[day])) return true;
+  const previous = hours.days[(day + 6) % 7];
+  const previousOpen = minutesFromTime(previous?.open);
+  const previousClose = minutesFromTime(previous?.close);
+  return !previous?.closed && previousOpen !== null && previousClose !== null &&
+    previousOpen > previousClose && minutes < previousClose;
+}
+function hoursSummary(brand) {
+  const hours = normalizedBrandHours(brand?.hours);
+  if (!hours.enabled) return "";
+  const day = hours.days[new Date().getDay()];
+  if (day.closed) return "Hoy cerrado";
+  return "Hoy " + day.open + "–" + day.close;
+}
+function buildHoursEditor() {
+  const root = $("brand-hours-days");
+  if (root.childElementCount) return;
+  for (const day of HOURS_DAY_ORDER) {
+    const row = el("div", undefined, "hours-day");
+    row.dataset.day = String(day);
+    const open = el("input", undefined, "input");
+    open.type = "time";
+    open.value = "13:00";
+    open.setAttribute("aria-label", DAY_NAMES[day] + ": hora de apertura");
+    const close = el("input", undefined, "input");
+    close.type = "time";
+    close.value = "22:00";
+    close.setAttribute("aria-label", DAY_NAMES[day] + ": hora de cierre");
+    const closedLabel = el("label", undefined, "check");
+    const closed = document.createElement("input");
+    closed.type = "checkbox";
+    closed.className = "hours-closed";
+    closedLabel.append(closed, document.createTextNode("Cerrado"));
+    closed.addEventListener("change", () => { row.dataset.closed = String(closed.checked); });
+    row.append(el("span", DAY_NAMES[day], "hours-day-name"), open, close, closedLabel);
+    root.append(row);
+  }
+}
+function readHoursEditor() {
+  const days = Array.from({length: 7}, () => ({closed: true, open: "13:00", close: "22:00"}));
+  for (const row of $("brand-hours-days").children) {
+    const day = Number(row.dataset.day);
+    if (!Number.isInteger(day) || day < 0 || day > 6) continue;
+    const times = row.querySelectorAll('input[type="time"]');
+    days[day] = {
+      closed: row.querySelector(".hours-closed").checked,
+      open: times[0]?.value || "13:00",
+      close: times[1]?.value || "22:00"
+    };
+  }
+  return {enabled: $("brand-hours-enabled").checked, days};
+}
+function fillHoursEditor(hours) {
+  const normalized = normalizedBrandHours(hours);
+  $("brand-hours-enabled").checked = normalized.enabled;
+  for (const row of $("brand-hours-days").children) {
+    const day = Number(row.dataset.day);
+    const schedule = normalized.days[day];
+    const times = row.querySelectorAll('input[type="time"]');
+    if (times[0]) times[0].value = schedule.open;
+    if (times[1]) times[1].value = schedule.close;
+    const closed = row.querySelector(".hours-closed");
+    if (closed) closed.checked = schedule.closed;
+    row.dataset.closed = String(schedule.closed);
+  }
+}
+buildHoursEditor();
 
 /* ---------- previews ---------- */
 const previewUpdaters = {};
@@ -712,11 +976,12 @@ function renderDashboard() {
   const {orders, history} = readOrderState();
   const activeProducts = products.filter(product => product.active !== false).length;
   const activeBrands = brands.filter(brand => brandIsActive(state, brand.id)).length;
+  const openBrands = brands.filter(brand => brandIsActive(state, brand.id) && brandOpenNow(brand)).length;
   const pending = orders.filter(order => !["Entregado", "Cancelado"].includes(order.state)).length;
   const sales = [...orders, ...history].filter(order => order.state === "Entregado").reduce((sum, order) => sum + (Number(order.amount) || 0), 0);
   const metrics = [
     ["Productos activos", activeProducts],
-    ["Marcas activas", activeBrands + " / " + brands.length],
+    ["Marcas abiertas ahora", openBrands + " / " + brands.length],
     ["Pedidos pendientes", pending],
     ["Ventas entregadas", money(sales)]
   ];
@@ -751,6 +1016,44 @@ $("save-operation").addEventListener("click", () => {
 });
 
 /* ---------- products ---------- */
+function productRow(state, product, position, total) {
+  const custom = isCustomProduct(state, product.id);
+  const card = el("article", undefined, "row-card");
+  const main = el("div", undefined, "row-main");
+  main.append(el("strong", product.name), el("p", product.category || "Sin categoría"));
+  const chips = el("div", undefined, "chips");
+  chips.append(el("span", product.active === false ? "Oculto" : "Disponible", "chip " + (product.active === false ? "off" : "on")));
+  if (product.soldOut) chips.append(el("span", "Agotado", "chip off"));
+  if (product.featured) chips.append(el("span", "Destacado", "chip gold"));
+  if (product.optionGroups?.length) chips.append(el("span", `${product.optionGroups.length} grupo(s)`, "chip"));
+  if (custom) chips.append(el("span", "Personalizado", "chip"));
+  const price = el("div", money(product.price), "row-price");
+  const info = el("div");
+  info.append(main, chips);
+  card.append(info, price);
+  const actions = el("div", undefined, "row-actions");
+  actions.append(button("Editar", () => openProduct(product.id)));
+  if (position > 0) {
+    const up = button("↑", () => moveProduct(product.id, -1), "btn small ghost");
+    up.setAttribute("aria-label", "Subir " + product.name);
+    actions.append(up);
+  }
+  if (position < total - 1) {
+    const down = button("↓", () => moveProduct(product.id, 1), "btn small ghost");
+    down.setAttribute("aria-label", "Bajar " + product.name);
+    actions.append(down);
+  }
+  actions.append(button("Duplicar", () => duplicateProduct(product.id)));
+  actions.append(button(product.active === false ? "Mostrar" : "Ocultar", () => toggleProduct(product.id, "active")));
+  actions.append(button(product.soldOut ? "Disponible" : "Agotar", () => toggleProduct(product.id, "soldOut")));
+  if (custom) {
+    actions.append(button("Eliminar", () => deleteProduct(product.id), "btn danger ghost"));
+  } else if (state.productEdits?.[product.id]) {
+    actions.append(button("Restaurar", () => resetProduct(product.id), "btn ghost"));
+  }
+  card.append(actions);
+  return card;
+}
 function renderProducts() {
   const state = readState();
   const query = $("product-search").value.trim().toLowerCase();
@@ -766,32 +1069,39 @@ function renderProducts() {
     root.append(el("p", "No hay productos con ese filtro.", "empty"));
     return;
   }
+  const brands = listBrands(state);
+  const allProducts = listProducts(state);
+  const grouped = new Map(brands.map(brand => [brand.id, []]));
   for (const product of products) {
-    const custom = isCustomProduct(state, product.id);
-    const card = el("article", undefined, "row-card");
-    const main = el("div", undefined, "row-main");
-    main.append(el("strong", product.name), el("p", `${brandName(state, product.brand)} · ${product.category || "Sin categoría"}`));
-    const chips = el("div", undefined, "chips");
-    chips.append(el("span", product.active === false ? "Oculto" : "Disponible", "chip " + (product.active === false ? "off" : "on")));
-    if (product.soldOut) chips.append(el("span", "Agotado", "chip off"));
-    if (product.featured) chips.append(el("span", "Destacado", "chip gold"));
-    if (product.optionGroups?.length) chips.append(el("span", `${product.optionGroups.length} grupo(s)`, "chip"));
-    if (custom) chips.append(el("span", "Personalizado", "chip"));
-    const price = el("div", money(product.price), "row-price");
-    const info = el("div");
-    info.append(main, chips);
-    card.append(info, price);
-    const actions = el("div", undefined, "row-actions");
-    actions.append(button("Editar", () => openProduct(product.id)));
-    actions.append(button(product.active === false ? "Mostrar" : "Ocultar", () => toggleProduct(product.id, "active")));
-    actions.append(button(product.soldOut ? "Disponible" : "Agotar", () => toggleProduct(product.id, "soldOut")));
-    if (custom) {
-      actions.append(button("Eliminar", () => deleteProduct(product.id), "btn danger ghost"));
-    } else if (state.productEdits?.[product.id]) {
-      actions.append(button("Restaurar", () => resetProduct(product.id), "btn ghost"));
+    const key = product.brand || "";
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(product);
+  }
+  for (const [brandId, items] of grouped) {
+    if (!items.length) continue;
+    const brand = brands.find(entry => entry.id === brandId);
+    const section = el("section", undefined, "product-group");
+    const head = el("div", undefined, "product-group-head");
+    const title = el("div", undefined, "product-group-title");
+    const dot = el("span", undefined, "product-dot");
+    dot.style.background = brand?.color || "#8a8578";
+    const copy = el("div");
+    copy.append(el("h3", brand?.name || (brandId ? brandName(state, brandId) : "Sin marca"), "product-group-name"));
+    if (brand?.description) copy.append(el("p", brand.description, "product-group-desc"));
+    title.append(dot, copy);
+    const meta = el("div", undefined, "product-group-meta");
+    meta.append(el("span", `${items.length} producto${items.length === 1 ? "" : "s"}`, "chip"));
+    if (brand && !brandIsActive(state, brand.id)) meta.append(el("span", "Marca inactiva", "chip off"));
+    if (brand && brandIsActive(state, brand.id) && !brandOpenNow(brand)) meta.append(el("span", "Fuera de horario", "chip off"));
+    if (brand) meta.append(button("Editar marca", () => openBrand(brand.id), "btn small ghost"));
+    head.append(title, meta);
+    const list = el("div", undefined, "list");
+    const brandOrder = allProducts.filter(product => product.brand === brandId);
+    for (const product of items) {
+      list.append(productRow(state, product, brandOrder.findIndex(item => item.id === product.id), brandOrder.length));
     }
-    card.append(actions);
-    root.append(card);
+    section.append(head, list);
+    root.append(section);
   }
 }
 function editableProduct(product) {
@@ -828,9 +1138,46 @@ function deleteProduct(id) {
   const state = readState();
   state.customProducts = (state.customProducts || []).filter(product => product.id !== id);
   if (state.productEdits) delete state.productEdits[id];
+  if (Array.isArray(state.productOrder)) state.productOrder = state.productOrder.filter(productId => productId !== id);
   if (!persistState(state)) return;
   renderAll();
   toast("Producto eliminado.");
+}
+function moveProduct(id, delta) {
+  const state = readState();
+  const all = listProducts(state);
+  const product = all.find(item => item.id === id);
+  if (!product) return;
+  const order = all.map(item => item.id);
+  const sameBrand = all.filter(item => item.brand === product.brand);
+  const target = sameBrand[sameBrand.findIndex(item => item.id === id) + delta];
+  if (!target) return;
+  const from = order.indexOf(id);
+  const to = order.indexOf(target.id);
+  if (from < 0 || to < 0) return;
+  [order[from], order[to]] = [order[to], order[from]];
+  state.productOrder = order;
+  if (!persistState(state)) return;
+  renderAll();
+  toast("Producto reordenado.");
+}
+function duplicateProduct(id) {
+  const state = readState();
+  const product = listProducts(state).find(item => item.id === id);
+  if (!product) return;
+  const newId = uid("custom");
+  const copy = {...editableProduct(product), name: (product.name + " (copia)").slice(0, 100), featured: false, soldOut: false};
+  state.customProducts = [...(state.customProducts || []), {id: newId, ...copy}];
+  if (Array.isArray(state.productOrder)) {
+    const order = [...state.productOrder];
+    const at = order.indexOf(id);
+    if (at >= 0) order.splice(at + 1, 0, newId);
+    else order.push(newId);
+    state.productOrder = order;
+  }
+  if (!persistState(state)) return;
+  renderAll();
+  toast("Producto duplicado como copia. Edítalo para cambiar nombre y precio.");
 }
 
 function fillBrandSelect(select, selected) {
@@ -929,6 +1276,14 @@ function renderBrands() {
     main.append(el("strong", brand.name), el("p", `${brand.description || "Sin descripción"} · ${count} producto(s)`));
     const chips = el("div", undefined, "chips");
     chips.append(swatch, el("span", active ? "Activa" : "Inactiva", "chip " + (active ? "on" : "off")));
+    const schedule = normalizedBrandHours(brand.hours);
+    if (schedule.enabled) {
+      const openNow = brandOpenNow(brand);
+      chips.append(el("span", openNow ? "Abierta ahora" : "Fuera de horario", "chip " + (openNow ? "on" : "off")));
+      chips.append(el("span", hoursSummary(brand), "chip"));
+    } else {
+      chips.append(el("span", "Sin horario", "chip"));
+    }
     if (custom) chips.append(el("span", "Personalizada", "chip"));
     const info = el("div");
     info.append(main, chips);
@@ -960,6 +1315,7 @@ function openBrand(id) {
   $("brand-description").value = brand?.description || "";
   $("brand-color").value = /^#[0-9a-f]{6}$/i.test(brand?.color || "") ? brand.color : "#ffca3a";
   $("brand-active").checked = brand ? brandIsActive(state, brand.id) : true;
+  fillHoursEditor(brand?.hours);
   $("brand-cover").value = brand?.cover || "";
   $("brand-logo").value = brand?.logo || "";
   const remove = $("brand-delete");
@@ -986,16 +1342,17 @@ $("brand-form").addEventListener("submit", event => {
   const cover = $("brand-cover").value.trim();
   const logo = $("brand-logo").value.trim();
   const active = $("brand-active").checked;
+  const hours = readHoursEditor();
   const state = readState();
   let brandId = id;
   if (!brandId) {
     brandId = uniqueBrandId(state, slugify(name));
-    state.customBrands = [...(state.customBrands || []), {id: brandId, name, description, color}];
+    state.customBrands = [...(state.customBrands || []), {id: brandId, name, description, color, hours}];
   } else if (isCustomBrand(state, brandId)) {
-    state.customBrands = (state.customBrands || []).map(brand => brand.id === brandId ? {...brand, name, description, color} : brand);
+    state.customBrands = (state.customBrands || []).map(brand => brand.id === brandId ? {...brand, name, description, color, hours} : brand);
   }
   state.brandEdits = state.brandEdits || {};
-  state.brandEdits[brandId] = {...(state.brandEdits[brandId] || {}), name, description, color, cover, logo};
+  state.brandEdits[brandId] = {...(state.brandEdits[brandId] || {}), name, description, color, cover, logo, hours};
   state.brandNamesVersion = BRAND_NAMES_VERSION;
   const inactive = new Set(state.inactiveBrands || []);
   if (active) inactive.delete(brandId); else inactive.add(brandId);
@@ -1267,11 +1624,153 @@ function orderAmount(order) {
   if (order.shipping === null) return "Por cotizar";
   return money(order.amount);
 }
+function isRecentOrder(order) {
+  if (["Entregado", "Cancelado"].includes(order.state)) return false;
+  const time = new Date(order.createdAt).getTime();
+  return Number.isFinite(time) && Date.now() - time < 10 * 60 * 1000;
+}
+function ticketRow(label, value) {
+  const row = el("div", undefined, "ticket-row");
+  row.append(el("span", label), el("span", value));
+  return row;
+}
+function ticketDate(order) {
+  return formatDate(order.createdAt) || formatDate(new Date().toISOString());
+}
+function orderTicketText(order) {
+  const payment = order.payment || {};
+  const paid = payment.state === "confirmado";
+  const lines = ["*MEDIO URBANO*", "Ticket " + order.id, ticketDate(order), ""];
+  if (order.contact?.name) lines.push("Cliente: " + order.contact.name);
+  if (order.contact?.phone) lines.push("Teléfono: " + order.contact.phone);
+  if (order.contact?.address) lines.push("Dirección: " + order.contact.address + (order.contact.reference ? " · " + order.contact.reference : ""));
+  lines.push("", "*PEDIDO*");
+  for (const line of order.lines || []) {
+    const choices = Array.isArray(line.choices) && line.choices.length
+      ? " (" + line.choices.map(choice => Array.isArray(choice) ? choice.join(": ") : String(choice)).join(", ") + ")"
+      : "";
+    lines.push(`${line.qty || 1} × ${line.name || "Producto"}${line.brand ? " · " + line.brand : ""}${choices}`);
+  }
+  lines.push("");
+  if (Number.isFinite(order.subtotal)) lines.push("Subtotal: " + money(order.subtotal));
+  lines.push("Envío: " + (order.shipping === null || order.shipping === undefined ? "Por cotizar" : money(order.shipping)));
+  if (Number.isFinite(order.amount) && order.shipping !== null && order.shipping !== undefined) lines.push("*TOTAL: " + money(order.amount) + "*");
+  lines.push("Pago: " + (payment.method || "Efectivo") + " · " + (paid ? "Pagado" : "Pendiente"));
+  lines.push("Estado: " + order.state);
+  if (order.notes) lines.push("", "Nota: " + order.notes);
+  lines.push("", "Gracias por tu compra. ¡Buen provecho!");
+  return lines.join("\n");
+}
+function buildTicket(order) {
+  const payment = order.payment || {};
+  const paid = payment.state === "confirmado";
+  const ticket = el("div", undefined, "ticket");
+  const head = el("div", undefined, "ticket-head");
+  head.append(el("div", "MEDIO URBANO", "ticket-brand"), el("div", "Ticket de pedido", "ticket-sub"), el("div", order.id, "ticket-id"), el("div", ticketDate(order), "ticket-sub"));
+  ticket.append(head, el("div", undefined, "ticket-sep"));
+  const contact = el("div");
+  if (order.contact?.name) contact.append(ticketRow("Cliente", order.contact.name));
+  if (order.contact?.phone) contact.append(ticketRow("Teléfono", order.contact.phone));
+  if (order.contact?.address) contact.append(ticketRow("Dirección", order.contact.address + (order.contact.reference ? " · " + order.contact.reference : "")));
+  if (contact.childNodes.length) ticket.append(contact, el("div", undefined, "ticket-sep"));
+  const items = el("div");
+  for (const line of order.lines || []) {
+    const row = el("div", undefined, "ticket-line");
+    const top = el("div", undefined, "ticket-row");
+    top.append(el("span", `${line.qty || 1} × ${line.name || "Producto"}`), el("span", Number.isFinite(line.unitPrice) ? money(line.unitPrice * (line.qty || 1)) : ""));
+    row.append(top);
+    const detail = [line.brand, ...(Array.isArray(line.choices) ? line.choices.map(choice => Array.isArray(choice) ? choice.join(": ") : String(choice)) : [])].filter(Boolean).join(" · ");
+    if (detail) row.append(el("small", detail));
+    items.append(row);
+  }
+  if (!items.childNodes.length) items.append(el("div", "Sin productos detallados.", "ticket-sub"));
+  ticket.append(items, el("div", undefined, "ticket-sep"));
+  const totals = el("div");
+  if (Number.isFinite(order.subtotal)) totals.append(ticketRow("Subtotal", money(order.subtotal)));
+  totals.append(ticketRow("Envío", order.shipping === null || order.shipping === undefined ? "Por cotizar" : money(order.shipping)));
+  if (Number.isFinite(order.amount) && order.shipping !== null && order.shipping !== undefined) {
+    const total = el("div", undefined, "ticket-row ticket-total");
+    total.append(el("span", "TOTAL"), el("span", money(order.amount)));
+    totals.append(total);
+  }
+  totals.append(ticketRow("Pago", (payment.method || "Efectivo") + " · " + (paid ? "Pagado" : "Pendiente")));
+  totals.append(ticketRow("Estado", order.state));
+  ticket.append(totals, el("div", undefined, "ticket-sep"));
+  if (order.notes) ticket.append(el("div", "Nota: " + order.notes, "ticket-foot ticket-note"));
+  ticket.append(el("div", "Gracias por tu compra. ¡Buen provecho!", "ticket-foot"));
+  return ticket;
+}
+function whatsappNumber(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 10) return "52" + digits;
+  if (digits.length === 13 && digits.startsWith("521")) return digits;
+  if (digits.length === 12 && digits.startsWith("52")) return digits;
+  return digits;
+}
+function ticketWhatsAppHref(order) {
+  return "https://wa.me/" + whatsappNumber(order.contact?.phone) + "?text=" + encodeURIComponent(orderTicketText(order));
+}
+let ticketOrder = null;
+function openTicket(id) {
+  const orders = readOrderState();
+  const order = [...orders.orders, ...orders.history].find(item => item.id === id);
+  if (!order) return toast("No se encontró el pedido.", true);
+  ticketOrder = order;
+  $("ticket-body").replaceChildren(buildTicket(order));
+  const number = whatsappNumber(order.contact?.phone);
+  const link = $("ticket-whatsapp");
+  link.href = ticketWhatsAppHref(order);
+  link.textContent = number ? "Enviar por WhatsApp" : "Enviar sin número fijo";
+  $("ticket-help").textContent = number
+    ? "Se abrirá WhatsApp con el ticket escrito para el número " + number + ". Revisa el mensaje antes de enviarlo."
+    : "El pedido no tiene teléfono. Se abrirá WhatsApp para que elijas el contacto; el ticket ya va escrito.";
+  $("ticket-dialog").showModal();
+}
+function printTicket() {
+  if (!ticketOrder) return;
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0";
+  const node = buildTicket(ticketOrder);
+  frame.srcdoc = "<!doctype html><html lang='es-MX'><head><meta charset='utf-8'><title>Ticket " + ticketOrder.id + "</title><style>"
+    + "body{margin:0;padding:12px;background:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:#1c1a16}"
+    + ".ticket{max-width:360px;margin:0 auto}"
+    + ".ticket-head{text-align:center;display:grid;gap:1px;margin-bottom:4px}.ticket-brand{font-size:18px;font-weight:900;letter-spacing:.14em}.ticket-sub{font-size:11px;color:#5c574b;letter-spacing:.08em;text-transform:uppercase}.ticket-id{font-weight:800;margin-top:3px}"
+    + ".ticket-sep{border-top:1px dashed #9c937f;margin:9px 0}.ticket-row{display:flex;justify-content:space-between;gap:14px}.ticket-line{padding:3px 0}.ticket-line small{display:block;color:#5c574b;font-size:11px}.ticket-total{font-size:16px;font-weight:900}.ticket-foot{text-align:center;color:#5c574b;font-size:11px;margin-top:10px}"
+    + "</style></head><body>" + node.outerHTML + "</body></html>";
+  frame.addEventListener("load", () => {
+    try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+    catch { toast("No se pudo abrir la impresión.", true); }
+    setTimeout(() => frame.remove(), 2000);
+  });
+  document.body.append(frame);
+}
+async function copyTicket() {
+  if (!ticketOrder) return;
+  const text = orderTicketText(ticketOrder);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Ticket copiado. Puedes pegarlo en WhatsApp.");
+  } catch {
+    const area = el("textarea");
+    area.value = text;
+    area.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+    document.body.append(area);
+    area.select();
+    try { document.execCommand("copy"); toast("Ticket copiado."); }
+    catch { toast("No se pudo copiar. Selecciona el texto del ticket.", true); }
+    area.remove();
+  }
+}
+$("ticket-print").addEventListener("click", printTicket);
+$("ticket-copy").addEventListener("click", copyTicket);
 function renderOrderCard(order) {
   const card = el("article", undefined, "item");
   const head = el("div", undefined, "item-head");
   const title = el("div");
   title.append(el("strong", order.id + " · " + orderAmount(order)));
+  if (isRecentOrder(order)) title.append(el("span", "Nuevo", "chip gold"));
   const badge = el("span", order.state, "badge " + (stateClasses[order.state] || ""));
   head.append(title, badge);
   card.append(head);
@@ -1281,7 +1780,9 @@ function renderOrderCard(order) {
   if (order.contact?.name) meta.append(el("span", "Cliente: " + order.contact.name));
   if (order.contact?.phone) meta.append(el("span", "Teléfono: " + order.contact.phone));
   if (order.contact?.address) meta.append(el("span", "Dirección: " + order.contact.address + (order.contact.reference ? " · " + order.contact.reference : "")));
-  if (order.payment?.method) meta.append(el("span", "Pago: " + order.payment.method + " · " + (order.payment.state || "pendiente")));
+  const payment = order.payment || {};
+  const paid = payment.state === "confirmado";
+  if (payment.method) meta.append(el("span", "Pago: " + payment.method + " · " + (paid ? "Pagado" : "Pendiente")));
   if (order.shipping !== undefined && order.shipping !== null) meta.append(el("span", "Envío: " + money(order.shipping)));
   if (meta.childNodes.length) card.append(meta);
   if (Array.isArray(order.lines) && order.lines.length) {
@@ -1305,6 +1806,7 @@ function renderOrderCard(order) {
     card.append(link);
   }
   const actions = el("div", undefined, "row-actions");
+  actions.append(button("Ticket", () => openTicket(order.id), "btn small"));
   if (order.state === "Por cotizar") {
     const quote = el("div", undefined, "quote");
     const input = el("input", undefined, "input");
@@ -1334,23 +1836,53 @@ function renderOrderCard(order) {
       if (updateOrder(order.id, current => ({...current, state: next}))) toast(`Pedido ${order.id}: ${next}.`);
     }, next === "Cancelado" ? "btn small danger" : "btn small"));
   }
+  if (payment.method) {
+    actions.append(button(paid ? "Marcar pago pendiente" : "Marcar pago recibido", () => togglePayment(order.id), paid ? "btn small ghost" : "btn small"));
+  }
   actions.append(button("Eliminar", () => {
     if (confirm(`¿Eliminar el pedido ${order.id}?`)) removeOrder(order.id);
   }, "btn small danger ghost"));
   card.append(actions);
   return card;
 }
+function orderMatches(order) {
+  const filter = $("order-filter-state").value;
+  if (filter && order.state !== filter) return false;
+  const query = $("order-search").value.trim().toLowerCase();
+  if (!query) return true;
+  const text = [
+    order.id, order.contact?.name, order.contact?.phone, order.contact?.address,
+    order.contact?.reference, order.payment?.method,
+    ...(Array.isArray(order.lines) ? order.lines.flatMap(line => [line.name, line.brand]) : [])
+  ].filter(Boolean).join(" ").toLowerCase();
+  return text.includes(query);
+}
 function renderOrders() {
-  const state = readState();
-  void state;
   const {orders, history} = readOrderState();
   const active = $("orders-active"), past = $("orders-history");
+  const visibleOrders = orders.filter(orderMatches);
+  const visibleHistory = history.filter(orderMatches);
   active.replaceChildren();
   past.replaceChildren();
-  if (!orders.length) active.append(el("p", "No hay pedidos activos. Los pedidos nuevos aparecen aquí.", "empty"));
-  else for (const order of orders) active.append(renderOrderCard(order));
-  if (!history.length) past.append(el("p", "No hay pedidos en el historial.", "empty"));
-  else for (const order of history) past.append(renderOrderCard(order));
+  if (!visibleOrders.length) active.append(el("p", orders.length ? "No hay pedidos activos con ese filtro." : "No hay pedidos activos. Los pedidos nuevos aparecen aquí.", "empty"));
+  else for (const order of visibleOrders) active.append(renderOrderCard(order));
+  if (!visibleHistory.length) past.append(el("p", history.length ? "No hay pedidos en el historial con ese filtro." : "No hay pedidos en el historial.", "empty"));
+  else for (const order of visibleHistory) past.append(renderOrderCard(order));
+}
+function togglePayment(id) {
+  const orders = readOrderState();
+  const order = [...orders.orders, ...orders.history].find(item => item.id === id);
+  const paid = order?.payment?.state === "confirmado";
+  if (updateOrder(id, current => ({...current, payment: {...(current.payment || {method: "Efectivo"}), state: paid ? "pendiente" : "confirmado"}}))) {
+    toast(paid ? "Pago marcado como pendiente." : "Pago marcado como recibido.");
+  }
+}
+let knownOrderIds = new Set(readOrderState().orders.map(order => order.id));
+function announceNewOrders() {
+  const {orders} = readOrderState();
+  const fresh = orders.filter(order => !knownOrderIds.has(order.id));
+  knownOrderIds = new Set(orders.map(order => order.id));
+  if (fresh.length) toast("Nuevo pedido " + fresh[0].id + ". Abre su ticket en Pedidos.");
 }
 function updateOrder(id, updater) {
   const state = readOrderState();
@@ -1377,6 +1909,217 @@ function removeOrder(id) {
   toast("Pedido eliminado.");
 }
 $("reload-orders").addEventListener("click", () => { renderOrders(); renderDashboard(); toast("Pedidos actualizados."); });
+$("order-search").addEventListener("input", renderOrders);
+$("order-filter-state").addEventListener("change", renderOrders);
+
+/* ---------- manual orders ---------- */
+function orderCode() {
+  const bytes = new Uint8Array(6);
+  if (globalThis.crypto?.getRandomValues) crypto.getRandomValues(bytes);
+  else for (let index = 0; index < bytes.length; index++) bytes[index] = Math.floor(Math.random() * 256);
+  return "MU-" + [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+function uniqueOrderId(state) {
+  const used = new Set([...state.orders, ...state.history].map(order => order.id));
+  let id = orderCode();
+  while (used.has(id)) id = orderCode();
+  return id;
+}
+function addOrderItemRow(productId = "") {
+  const state = readState();
+  const row = el("div", undefined, "order-item-row");
+  const select = el("select", undefined, "input");
+  for (const brand of listBrands(state)) {
+    const items = listProducts(state).filter(product => product.brand === brand.id);
+    if (!items.length) continue;
+    const group = document.createElement("optgroup");
+    group.label = brand.name;
+    for (const product of items) group.append(new Option(`${product.name} · ${money(product.price)}`, product.id));
+    select.append(group);
+  }
+  select.value = productId || select.options[0]?.value || "";
+  const qty = el("input", undefined, "input qty");
+  qty.type = "number";
+  qty.min = "1";
+  qty.max = "99";
+  qty.value = "1";
+  qty.setAttribute("aria-label", "Cantidad");
+  const remove = button("×", () => { row.remove(); updateOrderTotalHelp(); }, "btn small danger ghost");
+  remove.setAttribute("aria-label", "Quitar producto");
+  select.addEventListener("change", updateOrderTotalHelp);
+  qty.addEventListener("input", updateOrderTotalHelp);
+  row.append(select, qty, remove);
+  $("order-items").append(row);
+}
+function updateOrderTotalHelp() {
+  const products = listProducts(readState());
+  let subtotal = 0;
+  for (const row of $("order-items").children) {
+    const product = products.find(item => item.id === row.querySelector("select")?.value);
+    if (!product) continue;
+    const qty = Math.max(1, Math.min(99, parseInt(row.querySelector('input[type="number"]')?.value, 10) || 1));
+    subtotal += product.price * qty;
+  }
+  const shippingText = $("order-shipping").value.trim();
+  let text = "Subtotal: " + money(subtotal);
+  if (shippingText === "") text += " · Envío por cotizar";
+  else {
+    const shipping = centsFromInput(shippingText, true);
+    if (shipping === null) text += " · Envío inválido";
+    else text += " · Envío " + money(shipping) + " · Total " + money(subtotal + shipping);
+  }
+  $("order-total-help").textContent = text;
+}
+function openOrderDialog() {
+  $("order-form").reset();
+  $("order-items").replaceChildren();
+  addOrderItemRow();
+  updateOrderTotalHelp();
+  $("order-dialog").showModal();
+  $("order-name").focus();
+}
+$("new-order").addEventListener("click", openOrderDialog);
+$("order-add-item").addEventListener("click", () => { addOrderItemRow(); updateOrderTotalHelp(); });
+$("order-shipping").addEventListener("input", updateOrderTotalHelp);
+$("order-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const name = $("order-name").value.trim();
+  if (!name) return toast("Escribe el nombre del cliente.", true);
+  const state = readState();
+  const products = listProducts(state);
+  const lines = [];
+  for (const row of $("order-items").children) {
+    const product = products.find(item => item.id === row.querySelector("select")?.value);
+    if (!product) continue;
+    const qty = Math.max(1, Math.min(99, parseInt(row.querySelector('input[type="number"]')?.value, 10) || 1));
+    lines.push({name: product.name, brand: brandName(state, product.brand), qty, unitPrice: product.price, choices: []});
+  }
+  if (!lines.length) return toast("Agrega al menos un producto.", true);
+  let shipping = null;
+  const shippingText = $("order-shipping").value.trim();
+  if (shippingText !== "") {
+    shipping = centsFromInput(shippingText, true);
+    if (shipping === null) return toast("Escribe un costo de envío válido.", true);
+  }
+  const subtotal = lines.reduce((sum, line) => sum + line.unitPrice * line.qty, 0);
+  const orders = readOrderState();
+  const order = {
+    id: uniqueOrderId(orders),
+    state: shipping === null ? "Por cotizar" : "Pendiente",
+    createdAt: new Date().toISOString(),
+    amount: shipping === null ? null : subtotal + shipping,
+    subtotal,
+    shipping,
+    distanceKm: null,
+    contact: {
+      name,
+      phone: $("order-phone").value.trim(),
+      address: $("order-address").value.trim(),
+      reference: $("order-reference").value.trim()
+    },
+    payment: {method: $("order-payment").value, state: "pendiente"},
+    notes: $("order-notes").value.trim(),
+    lines
+  };
+  orders.orders = [order, ...orders.orders];
+  if (!persistOrders(orders)) return;
+  $("order-dialog").close();
+  knownOrderIds.add(order.id);
+  renderAll();
+  toast("Pedido creado. Su ticket está listo.");
+  openTicket(order.id);
+});
+
+/* ---------- panel password ---------- */
+async function hashPassword(password) {
+  const text = "medio-urbano-admin-v1:" + password;
+  if (globalThis.crypto?.subtle) {
+    const buffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return "sha256:" + [...new Uint8Array(buffer)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index++) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return "fnv:" + hash.toString(16);
+}
+function refreshLockStatus() {
+  const locked = !!localStorage.getItem(LOCK_KEY);
+  $("lock-status").textContent = locked
+    ? "Protección activa: se pedirá la contraseña al abrir el panel en este navegador."
+    : "Sin contraseña. Cualquiera con el enlace puede abrir el panel en este navegador.";
+  $("lock-set").textContent = locked ? "Cambiar contraseña" : "Establecer contraseña";
+  $("lock-remove").hidden = !locked;
+}
+let lockMode = "set";
+function openLockDialog(mode) {
+  const locked = !!localStorage.getItem(LOCK_KEY);
+  lockMode = mode;
+  $("lock-form").reset();
+  $("lock-dialog-title").textContent = mode === "remove" ? "Quitar contraseña" : locked ? "Cambiar contraseña" : "Establecer contraseña";
+  $("lock-current-field").hidden = !locked;
+  $("lock-new-field").hidden = mode === "remove";
+  $("lock-confirm-field").hidden = mode === "remove";
+  $("lock-submit").textContent = mode === "remove" ? "Quitar contraseña" : "Guardar contraseña";
+  $("lock-error").textContent = "";
+  $("lock-dialog").showModal();
+  (locked ? $("lock-current") : $("lock-new")).focus();
+}
+$("lock-set").addEventListener("click", () => openLockDialog("set"));
+$("lock-remove").addEventListener("click", () => openLockDialog("remove"));
+$("lock-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const stored = localStorage.getItem(LOCK_KEY);
+  if (stored) {
+    if (await hashPassword($("lock-current").value) !== stored) {
+      $("lock-error").textContent = "La contraseña actual no es correcta.";
+      $("lock-current").select();
+      return;
+    }
+  }
+  if (lockMode === "remove") {
+    localStorage.removeItem(LOCK_KEY);
+    sessionStorage.removeItem(UNLOCK_KEY);
+    $("lock-dialog").close();
+    refreshLockStatus();
+    toast("Contraseña eliminada. El panel volverá a abrir sin pedirla.");
+    return;
+  }
+  const next = $("lock-new").value;
+  if (next.length < 4) { $("lock-error").textContent = "Usa al menos 4 caracteres."; $("lock-new").focus(); return; }
+  if (next !== $("lock-confirm").value) { $("lock-error").textContent = "Las contraseñas no coinciden."; $("lock-confirm").select(); return; }
+  localStorage.setItem(LOCK_KEY, await hashPassword(next));
+  sessionStorage.setItem(UNLOCK_KEY, "1");
+  $("lock-dialog").close();
+  refreshLockStatus();
+  toast("Contraseña guardada. Se pedirá al abrir el panel.");
+});
+async function applyLockGate() {
+  const stored = localStorage.getItem(LOCK_KEY);
+  if (!stored || sessionStorage.getItem(UNLOCK_KEY) === "1") {
+    $("lock-screen").hidden = true;
+    return;
+  }
+  $("lock-screen").hidden = false;
+  $("lock-screen-password").value = "";
+  $("lock-screen-error").textContent = "";
+  $("lock-screen-password").focus();
+}
+$("lock-screen-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const stored = localStorage.getItem(LOCK_KEY);
+  if (!stored) return applyLockGate();
+  if (await hashPassword($("lock-screen-password").value) !== stored) {
+    $("lock-screen-error").textContent = "Contraseña incorrecta.";
+    $("lock-screen-password").select();
+    return;
+  }
+  sessionStorage.setItem(UNLOCK_KEY, "1");
+  $("lock-screen").hidden = true;
+  $("lock-screen-password").value = "";
+  toast("Panel desbloqueado.");
+});
 
 /* ---------- backup ---------- */
 $("export-data").addEventListener("click", () => {
@@ -1456,6 +2199,7 @@ window.addEventListener("hashchange", () => showTab(location.hash.slice(1) || "r
 window.addEventListener("storage", event => {
   if (event.key === STORAGE_KEY || event.key === ORDER_KEY || event.key === null) {
     renderAll();
+    announceNewOrders();
     if (currentTab === "resumen") fillOperation();
     if (currentTab === "portada") fillHero();
   }
@@ -1469,6 +2213,8 @@ wirePreview("campaign-image", "campaign-image-file", "campaign-image-preview", "
 wirePreview("hero-image", "hero-image-file", "hero-image-preview", "hero-image-clear");
 renderAll();
 fillOperation();
+refreshLockStatus();
+applyLockGate();
 showTab(location.hash.slice(1) || "resumen");
 </script>
 </body>

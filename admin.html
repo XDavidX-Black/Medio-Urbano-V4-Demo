@@ -585,10 +585,12 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
   <div class="dialog-head"><h2 id="ticket-dialog-title">Ticket del pedido</h2><button class="close-x" type="button" data-close aria-label="Cerrar">×</button></div>
   <div class="dialog-body">
     <div id="ticket-body"></div>
+    <div class="quote" id="ticket-shipping" hidden></div>
     <p class="help" id="ticket-help"></p>
   </div>
   <div class="dialog-foot">
     <a class="btn" id="ticket-view" href="#" target="_blank" rel="noopener">Ver en línea</a>
+    <button class="btn" type="button" id="ticket-copy-link">Copiar enlace</button>
     <button class="btn" type="button" id="ticket-copy">Copiar texto</button>
     <button class="btn" type="button" id="ticket-print">Imprimir ticket</button>
     <a class="btn primary" id="ticket-whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
@@ -609,7 +611,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
       </div>
       <div class="field-row">
         <label class="field">Forma de pago<select id="order-payment"><option>Efectivo</option><option>Transferencia</option></select></label>
-        <label class="field">Envío (MXN)<input id="order-shipping" type="number" min="0" step="0.01" placeholder="Vacío = por cotizar"></label>
+        <label class="field">Envío (MXN)<input id="order-shipping" type="text" inputmode="decimal" autocomplete="off" placeholder="Vacío = por cotizar"></label>
       </div>
       <div>
         <div class="card-head" style="margin-bottom:7px">
@@ -781,9 +783,12 @@ function brandName(state, id) {
 }
 
 function centsFromInput(value, allowZero = false) {
-  const number = Number(String(value).replace(",", "."));
+  let text = String(value).trim().replace(/\s/g, "");
+  if (text.includes(",") && text.includes(".")) text = text.replace(/,/g, "");
+  else text = text.replace(",", ".");
+  const number = Number(text);
   const minimum = allowZero ? 0 : 0.01;
-  if (!Number.isFinite(number) || number < minimum || number > 100000) return null;
+  if (text === "" || !Number.isFinite(number) || number < minimum || number > 100000) return null;
   return Math.round(number * 100);
 }
 function parseOptionGroups(value) {
@@ -1627,7 +1632,7 @@ function formatDate(value) {
   return date.toLocaleString("es-MX", {dateStyle:"medium", timeStyle:"short"});
 }
 function orderAmount(order) {
-  if (order.shipping === null) return "Por cotizar";
+  if (order.shipping === null || !Number.isFinite(order.amount)) return "Por cotizar";
   return money(order.amount);
 }
 function isRecentOrder(order) {
@@ -1746,20 +1751,50 @@ function ticketWhatsAppHref(order) {
   return "https://wa.me/" + whatsappNumber(order.contact?.phone) + "?text=" + encodeURIComponent(orderTicketText(order));
 }
 let ticketOrder = null;
+function mountTicketShipping(order) {
+  const host = $("ticket-shipping");
+  host.replaceChildren();
+  if (!order || ["Entregado", "Cancelado"].includes(order.state)) {
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  const input = el("input", undefined, "input");
+  input.type = "text";
+  input.inputMode = "decimal";
+  input.autocomplete = "off";
+  input.placeholder = "Ej. 85.50";
+  input.value = order.shipping == null ? "" : (order.shipping / 100).toFixed(2);
+  input.setAttribute("aria-label", "Costo real de envío en pesos");
+  const save = () => saveOrderShipping(order.id, input.value);
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      save();
+    }
+  });
+  host.append(
+    el("span", order.shipping == null ? "Costo real de envío (MXN)" : "Editar envío (MXN)"),
+    input,
+    button("Guardar costo", save, "btn primary small")
+  );
+}
 function openTicket(id) {
   const orders = readOrderState();
   const order = [...orders.orders, ...orders.history].find(item => item.id === id);
   if (!order) return toast("No se encontró el pedido.", true);
   ticketOrder = order;
   $("ticket-body").replaceChildren(buildTicket(order));
+  mountTicketShipping(order);
   const number = whatsappNumber(order.contact?.phone);
   const link = $("ticket-whatsapp");
   link.href = ticketWhatsAppHref(order);
   link.textContent = number ? "Enviar por WhatsApp" : "Enviar sin número fijo";
   $("ticket-view").href = orderViewUrl(order);
-  $("ticket-help").textContent = number
+  $("ticket-help").textContent = (number
     ? "Se abrirá WhatsApp con el ticket escrito para el número " + number + ", incluido el enlace para ver el pedido. Revisa el mensaje antes de enviarlo."
-    : "El pedido no tiene teléfono. Se abrirá WhatsApp para que elijas el contacto; el ticket y el enlace del pedido ya van escritos.";
+    : "El pedido no tiene teléfono. Se abrirá WhatsApp para que elijas el contacto; el ticket y el enlace del pedido ya van escritos.")
+    + (["Entregado", "Cancelado"].includes(order.state) ? "" : " También puedes corregir aquí el costo real del envío.");
   $("ticket-dialog").showModal();
 }
 function printTicket() {
@@ -1781,25 +1816,63 @@ function printTicket() {
   });
   document.body.append(frame);
 }
-async function copyTicket() {
-  if (!ticketOrder) return;
-  const text = orderTicketText(ticketOrder);
+async function copyText(text, okMessage, errorMessage) {
   try {
     await navigator.clipboard.writeText(text);
-    toast("Ticket copiado. Puedes pegarlo en WhatsApp.");
+    toast(okMessage);
   } catch {
     const area = el("textarea");
     area.value = text;
     area.style.cssText = "position:fixed;opacity:0;pointer-events:none";
     document.body.append(area);
     area.select();
-    try { document.execCommand("copy"); toast("Ticket copiado."); }
-    catch { toast("No se pudo copiar. Selecciona el texto del ticket.", true); }
+    try {
+      document.execCommand("copy");
+      toast(okMessage);
+    } catch {
+      toast(errorMessage, true);
+    }
     area.remove();
   }
 }
+async function copyTicket() {
+  if (!ticketOrder) return;
+  await copyText(orderTicketText(ticketOrder), "Ticket copiado. Puedes pegarlo en WhatsApp.", "No se pudo copiar. Selecciona el texto del ticket.");
+}
+async function copyOrderLink() {
+  if (!ticketOrder) return;
+  await copyText(orderViewUrl(ticketOrder), "Enlace del pedido copiado.", "No se pudo copiar el enlace. Usa “Ver en línea”.");
+}
 $("ticket-print").addEventListener("click", printTicket);
 $("ticket-copy").addEventListener("click", copyTicket);
+$("ticket-copy-link").addEventListener("click", copyOrderLink);
+function saveOrderShipping(id, raw, options = {}) {
+  const {allowEmpty = true, message = "Costo de envío actualizado en el ticket."} = options;
+  const trimmed = String(raw ?? "").trim();
+  if (trimmed === "" && !allowEmpty) {
+    toast("Escribe un costo de envío válido.", true);
+    return false;
+  }
+  const cents = trimmed === "" ? null : centsFromInput(trimmed, true);
+  if (trimmed !== "" && cents === null) {
+    toast("Escribe un costo de envío válido (ej. 85.50).", true);
+    return false;
+  }
+  const ok = updateOrder(id, current => {
+    const amount = Number.isFinite(current.amount) ? current.amount : null;
+    const oldShipping = Number.isFinite(current.shipping) ? current.shipping : 0;
+    const subtotal = Number.isFinite(current.subtotal)
+      ? current.subtotal
+      : amount === null ? 0 : Math.max(0, amount - oldShipping);
+    const nextState = cents === null ? "Por cotizar" : (current.state === "Por cotizar" ? "Por confirmar" : current.state);
+    return {...current, subtotal, shipping: cents, amount: cents === null ? null : subtotal + cents, quotedAt: cents === null ? null : new Date().toISOString(), state: nextState};
+  });
+  if (ok) {
+    toast(cents === null ? "Envío marcado como por cotizar." : message);
+    openTicket(id);
+  }
+  return ok;
+}
 function renderOrderCard(order) {
   const card = el("article", undefined, "item");
   const head = el("div", undefined, "item-head");
@@ -1876,24 +1949,44 @@ function renderOrderCard(order) {
   if (order.state === "Por cotizar") {
     const quote = el("div", undefined, "quote");
     const input = el("input", undefined, "input");
-    input.type = "number";
-    input.min = "0";
-    input.step = "0.01";
+    input.type = "text";
+    input.inputMode = "decimal";
+    input.autocomplete = "off";
+    input.placeholder = "Ej. 85.50";
     input.value = Number.isFinite(order.distanceKm) && order.distanceKm <= 5 ? "50" : "100";
     input.setAttribute("aria-label", "Costo de envío en pesos");
+    input.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      saveOrderShipping(order.id, input.value, {allowEmpty: false, message: "Cotización enviada y agregada al ticket."});
+    });
     quote.append(el("span", "Envío (MXN)"), input, button("Enviar cotización", () => {
-      const cents = centsFromInput(input.value, true);
-      if (cents === null) return toast("Escribe un costo de envío válido.", true);
-      const ok = updateOrder(order.id, current => {
-        const subtotal = Number.isFinite(current.subtotal) ? current.subtotal : Number(current.amount) || 0;
-        return {...current, subtotal, shipping: cents, amount: subtotal + cents, state: "Por confirmar", quotedAt: new Date().toISOString()};
-      });
-      if (ok) {
-        toast("Cotización enviada y agregada al ticket.");
-        openTicket(order.id);
-      }
+      saveOrderShipping(order.id, input.value, {allowEmpty: false, message: "Cotización enviada y agregada al ticket."});
     }, "btn primary small"));
     actions.append(quote);
+  } else if (!["Entregado", "Cancelado"].includes(order.state)) {
+    const editor = el("div", undefined, "quote");
+    const showToggle = () => {
+      editor.replaceChildren(button("Editar envío", showEditor, "btn small"));
+    };
+    const showEditor = () => {
+      const input = el("input", undefined, "input");
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.autocomplete = "off";
+      input.placeholder = "Ej. 85.50";
+      input.value = order.shipping == null ? "" : (order.shipping / 100).toFixed(2);
+      input.setAttribute("aria-label", "Costo de envío real en pesos");
+      editor.replaceChildren(
+        el("span", "Envío real (MXN)"),
+        input,
+        button("Guardar costo", () => saveOrderShipping(order.id, input.value), "btn primary small"),
+        button("Cancelar", showToggle, "btn small ghost")
+      );
+      input.focus();
+    };
+    showToggle();
+    actions.append(editor);
   }
   if (order.state === "Por confirmar") {
     actions.append(button("Marcar pendiente", () => {
@@ -1920,8 +2013,8 @@ function orderMatches(order) {
   const query = $("order-search").value.trim().toLowerCase();
   if (!query) return true;
   const text = [
-    order.id, order.contact?.name, order.contact?.phone, order.contact?.address,
-    order.contact?.reference, order.payment?.method,
+    order.id, order.state, order.contact?.name, order.contact?.phone, order.contact?.address,
+    order.contact?.reference, order.payment?.method, order.notes,
     ...(Array.isArray(order.lines) ? order.lines.flatMap(line => [line.name, line.brand]) : [])
   ].filter(Boolean).join(" ").toLowerCase();
   return text.includes(query);

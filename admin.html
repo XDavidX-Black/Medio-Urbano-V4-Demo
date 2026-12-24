@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#151513">
-<meta name="robots" content="noindex,nofollow">
 <title>Panel de administración · Medio Urbano</title>
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" href="assets/medio-urbano-mu.png">
 <style>
 :root{color-scheme:dark;--bg:#151513;--card:#20201e;--raised:#282620;--line:#3b382f;--text:#faf6ec;--muted:#c5beb0;--gold:#ffca3a;--green:#a6d6aa;--red:#f8a8a1;--radius:12px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -199,12 +199,13 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
     </a>
     <div class="top-actions">
       <span class="pill" id="store-state">Tienda abierta</span>
+      <button class="btn ghost" type="button" id="logout-btn" hidden>Cerrar sesión</button>
       <a class="btn ghost" href="./index.html" target="_blank" rel="noopener">Ver tienda ↗</a>
     </div>
   </div>
 </header>
 <div class="demo-banner">
-  <div class="container"><strong>Demostración local.</strong> Los cambios se guardan solo en este navegador (localStorage). No hay autenticación ni datos reales. Recarga la tienda para ver los cambios que no aparezcan al instante.</div>
+  <div class="container"><strong>Panel de cocina.</strong> Los cambios y pedidos se sincronizan con la tienda en todos los dispositivos.</div>
 </div>
 <main class="container shell" id="contenido">
   <nav class="tabs" aria-label="Secciones del panel">
@@ -224,7 +225,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
         <div>
           <p class="eyebrow">General</p>
           <h1 id="resumen-title">Resumen</h1>
-          <p>Estado de la demostración y accesos rápidos.</p>
+          <p>Estado general y accesos rápidos.</p>
         </div>
         <div class="page-actions">
           <button class="btn" type="button" data-goto="productos">Gestionar catálogo</button>
@@ -244,6 +245,13 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
             <label class="field">Texto del anuncio
               <textarea id="promo-text" maxlength="180" placeholder="Ej. Envío gratis en pedidos mayores a $250"></textarea>
             </label>
+            <label class="field">WhatsApp para recibir pedidos
+              <input id="order-whatsapp" class="input" type="tel" maxlength="20" placeholder="Ej. 9981234567">
+            </label>
+            <p class="help">Número con lada (10 dígitos en México). Al confirmar un pedido, la tienda abrirá WhatsApp con el ticket para enviarlo a este número.</p>
+            <label class="field">Datos para transferencia (se muestran al cliente)
+              <textarea id="transfer-details" maxlength="400" placeholder="Banco, titular, CLABE/cuenta y referencia"></textarea>
+            </label>
             <div><button class="btn primary" type="button" id="save-operation">Guardar operación</button></div>
           </div>
         </section>
@@ -252,7 +260,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
           <div class="list">
             <div class="item"><strong>Productos</strong><p>Precios, textos, imágenes, opciones, destacados y agotados.</p></div>
             <div class="item"><strong>Marcas</strong><p>Nombres, descripciones, colores, portadas y logos.</p></div>
-            <div class="item"><strong>Pedidos</strong><p>Estados, cotizaciones de envío y limpieza de pedidos de prueba.</p></div>
+            <div class="item"><strong>Pedidos</strong><p>Estados, cotizaciones de envío y gestión de pedidos.</p></div>
           </div>
         </section>
       </div>
@@ -263,7 +271,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
         <div>
           <p class="eyebrow">Catálogo</p>
           <h1 id="productos-title">Productos</h1>
-          <p>Edita el menú de la demostración agrupado por marca. Los productos nuevos se guardan como productos personalizados.</p>
+          <p>Edita el menú agrupado por marca. Los productos nuevos se guardan como productos personalizados.</p>
         </div>
         <div class="page-actions">
           <button class="btn primary" type="button" id="new-product">+ Nuevo producto</button>
@@ -281,7 +289,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
         <div>
           <p class="eyebrow">Identidad</p>
           <h1 id="marcas-title">Marcas</h1>
-          <p>Activa, desactiva y personaliza las marcas de la demostración.</p>
+          <p>Activa, desactiva y personaliza las marcas.</p>
         </div>
         <div class="page-actions">
           <button class="btn primary" type="button" id="new-brand">+ Nueva marca</button>
@@ -322,7 +330,7 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
         <div class="list" id="orders-active"></div>
       </section>
       <section class="card">
-        <div class="card-head"><div><h2>Historial y ejemplos</h2><p>Pedidos entregados, cancelados o de ejemplo.</p></div></div>
+        <div class="card-head"><div><h2>Historial</h2><p>Pedidos entregados o cancelados.</p></div></div>
         <div class="list" id="orders-history"></div>
       </section>
     </section>
@@ -408,26 +416,26 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
             <button class="btn" type="button" id="import-button">Importar respaldo</button>
             <input id="import-file" type="file" accept="application/json,.json" hidden>
           </div>
-          <p class="help">El respaldo incluye catálogo, marcas, promociones, redes, portada y pedidos de prueba. No incluye los datos internos del navegador ni credenciales.</p>
+          <p class="help">El respaldo incluye catálogo, marcas, promociones, redes, portada y pedidos. No incluye credenciales.</p>
           <div class="card" style="background:#191917">
-            <h3>Contraseña del panel</h3>
-            <p class="help" id="lock-status">Sin contraseña. Cualquiera con el enlace puede abrir el panel en este navegador.</p>
+            <h3>Acceso de cocina</h3>
+            <p class="help" id="lock-status">Inicia sesión con la cuenta de cocina para gestionar la tienda y los pedidos.</p>
             <div class="page-actions">
-              <button class="btn" type="button" id="lock-set">Establecer contraseña</button>
-              <button class="btn ghost" type="button" id="lock-remove" hidden>Quitar contraseña</button>
+              <button class="btn" type="button" id="lock-set" hidden>Establecer contraseña local</button>
+              <button class="btn ghost" type="button" id="lock-remove" hidden>Quitar contraseña local</button>
             </div>
-            <p class="help">La contraseña protege la entrada al panel en este navegador. No cifra los datos ni sustituye una cuenta real.</p>
+            <p class="help">El acceso usa Firebase Authentication: solo la cuenta de la cocina puede ver pedidos y editar la configuración.</p>
           </div>
           <div class="card" style="background:#191917">
-            <h3>Restablecer demostración</h3>
-            <p class="help">Borra todos los cambios de este navegador y vuelve a los datos originales de la demo.</p>
+            <h3>Restablecer datos</h3>
+            <p class="help">Borra todos los cambios guardados en este navegador y vuelve a los datos originales.</p>
             <div><button class="btn danger" type="button" id="reset-demo">Borrar cambios y restablecer</button></div>
           </div>
         </div>
       </section>
     </section>
   </div>
-  <p class="footer-note">Medio Urbano V4 · Panel de demostración local. No conectado a Firebase ni a pagos reales. No uses datos personales reales.</p>
+  <p class="footer-note">Medio Urbano · Panel de administración conectado a Firebase.</p>
 </main>
 
 <div class="toast" id="toast" role="status" hidden></div>
@@ -435,8 +443,9 @@ code{background:#111;border:1px solid var(--line);border-radius:5px;padding:1px 
 <div class="lock-screen" id="lock-screen" hidden>
   <form class="lock-card" id="lock-screen-form">
     <img src="assets/medio-urbano-mu.png" alt="">
-    <h2>Panel protegido</h2>
-    <p class="help">Escribe la contraseña para entrar al panel.</p>
+    <h2>Acceso de cocina</h2>
+    <p class="help">Inicia sesión con la cuenta de Medio Urbano.</p>
+    <label class="field">Correo<input id="lock-screen-email" type="email" autocomplete="username" required></label>
     <label class="field">Contraseña<input id="lock-screen-password" type="password" autocomplete="current-password" required></label>
     <button class="btn primary" type="submit">Entrar</button>
     <p class="help" id="lock-screen-error" role="alert"></p>
@@ -638,6 +647,19 @@ const ORDER_KEY = STORAGE_KEY + "-orders";
 const LOCK_KEY = "medio-urbano-admin-lock";
 const UNLOCK_KEY = "medio-urbano-admin-unlocked";
 const BRAND_NAMES_VERSION = 1;
+const BAKED_ORDER_WHATSAPP = "9983852946";
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBfYxmMW81D7LK089SRlhyHiyi9XkjOl3o",
+  authDomain: "medio-urbano-nuevo.firebaseapp.com",
+  projectId: "medio-urbano-nuevo",
+  storageBucket: "medio-urbano-nuevo.firebasestorage.app",
+  messagingSenderId: "286601147887",
+  appId: "1:286601147887:web:c9c2177cfd362de478b21a"
+};
+const CONFIG_KEYS = ["storeOpen","brandNamesVersion","brandEdits","productEdits","customProducts","customBrands","productOrder","inactiveBrands","promotion","campaigns","socials","heroSettings","deliveryOrigin","orderWhatsApp","transferDetails"];
+let fbReady = false;
+let fbAuthed = false;
+let applyingRemote = false;
 
 const defaultBrands = [
   {id:"cafeteria",name:"Entre Calles",description:"Café, pan y baguettes",color:"#bd8a5a"},
@@ -709,9 +731,20 @@ function readState() {
     return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   } catch { return {}; }
 }
+function extractConfig(state) {
+  const out = {};
+  for (const key of CONFIG_KEYS) {
+    if (state[key] !== undefined) out[key] = JSON.parse(JSON.stringify(state[key]));
+  }
+  if (!out.orderWhatsApp) out.orderWhatsApp = BAKED_ORDER_WHATSAPP;
+  return out;
+}
 function persistState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (fbReady && fbAuthed && !applyingRemote) {
+      window.__FB__.saveConfig(extractConfig(state)).catch(err => toast("No se pudo sincronizar con Firebase: " + (err?.message || "error"), true));
+    }
     return true;
   } catch {
     toast("No se pudo guardar: el almacenamiento del navegador está lleno. Usa imágenes más ligeras o URLs.", true);
@@ -733,11 +766,72 @@ function readOrderState() {
 }
 function persistOrders(state) {
   try {
+    const previous = readOrderState();
     localStorage.setItem(ORDER_KEY, JSON.stringify(state));
+    if (fbReady && fbAuthed && !applyingRemote) {
+      const prevMap = new Map([...previous.orders, ...previous.history].map(order => [order.id, order]));
+      const prevArchived = new Set(previous.history.map(order => order.id));
+      const nextMap = new Map([
+        ...state.orders.map(order => [order.id, {order, archived: false}]),
+        ...state.history.map(order => [order.id, {order, archived: true}])
+      ]);
+      for (const [id, entry] of nextMap) {
+        const old = prevMap.get(id);
+        if (old && JSON.stringify(old) === JSON.stringify(entry.order) && prevArchived.has(id) === entry.archived) continue;
+        const doc = {...JSON.parse(JSON.stringify(entry.order)), archived: entry.archived};
+        window.__FB__.setOrder(doc).catch(err => toast("No se pudo sincronizar el pedido: " + (err?.message || "error"), true));
+      }
+      for (const id of prevMap.keys()) {
+        if (!nextMap.has(id)) window.__FB__.deleteOrder(id).catch(err => toast("No se pudo borrar el pedido en Firebase.", true));
+      }
+    }
     return true;
   } catch {
     toast("No se pudieron guardar los pedidos en este navegador.", true);
     return false;
+  }
+}
+function applyRemoteConfig(remote) {
+  if (!remote || applyingRemote) return;
+  const current = readState();
+  const patch = {};
+  for (const key of CONFIG_KEYS) {
+    if (remote[key] !== undefined && JSON.stringify(remote[key]) !== JSON.stringify(current[key])) {
+      patch[key] = JSON.parse(JSON.stringify(remote[key]));
+    }
+  }
+  if (!Object.keys(patch).length) return;
+  applyingRemote = true;
+  try {
+    persistState({...current, ...patch});
+    renderAll();
+    fillOperation();
+    fillHero();
+  } finally {
+    applyingRemote = false;
+  }
+}
+function applyRemoteOrders(remoteDocs) {
+  if (applyingRemote) return;
+  const archivedIds = new Set(remoteDocs.filter(doc => doc.archived === true).map(doc => doc.id));
+  const byDate = (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  const clean = remoteDocs.map(doc => { const {archived, ...order} = doc; return order; });
+  const next = {
+    orders: clean.filter(order => !archivedIds.has(order.id)).sort(byDate),
+    history: clean.filter(order => archivedIds.has(order.id)).sort(byDate)
+  };
+  const current = readOrderState();
+  if (JSON.stringify(next) === JSON.stringify(current)) return;
+  const previousIds = new Set([...current.orders, ...current.history].map(order => order.id));
+  applyingRemote = true;
+  try {
+    localStorage.setItem(ORDER_KEY, JSON.stringify(next));
+    knownOrderIds = new Set([...next.orders, ...next.history].map(order => order.id));
+    renderAll();
+    const fresh = next.orders.filter(order => !previousIds.has(order.id));
+    if (fresh.length) toast("Nuevo pedido " + fresh[0].id + ". Abre su ticket en Pedidos.");
+  } finally {
+    applyingRemote = false;
   }
 }
 function normalizedBrandEdits(state) {
@@ -1016,14 +1110,18 @@ function fillOperation() {
   const promotion = state.promotion || {};
   $("promo-enabled").checked = promotion.enabled === true;
   $("promo-text").value = promotion.text || "";
+  $("order-whatsapp").value = state.orderWhatsApp || BAKED_ORDER_WHATSAPP;
+  $("transfer-details").value = state.transferDetails || "";
 }
 $("save-operation").addEventListener("click", () => {
   const state = readState();
   state.storeOpen = $("store-open").checked;
   state.promotion = {enabled: $("promo-enabled").checked, text: $("promo-text").value.trim().slice(0, 180)};
+  state.orderWhatsApp = $("order-whatsapp").value.trim().slice(0, 20) || BAKED_ORDER_WHATSAPP;
+  state.transferDetails = $("transfer-details").value.trim().slice(0, 400);
   if (!persistState(state)) return;
   renderDashboard();
-  toast("Operación guardada. Recarga la tienda si no ves el anuncio.");
+  toast("Operación guardada. Recarga la tienda si no ves el cambio.");
 });
 
 /* ---------- products ---------- */
@@ -1396,7 +1494,7 @@ function renderCampaigns() {
   root.replaceChildren();
   const campaigns = campaignsList(state);
   if (!campaigns.length) {
-    root.append(el("p", "No hay promociones. Agrega una o restablece la demostración.", "empty"));
+    root.append(el("p", "No hay promociones. Agrega una para mostrarla en la tienda.", "empty"));
     return;
   }
   for (const campaign of campaigns) {
@@ -1742,9 +1840,9 @@ function buildTicket(order) {
 function whatsappNumber(raw) {
   const digits = String(raw || "").replace(/\D/g, "");
   if (!digits) return "";
-  if (digits.length === 10) return "52" + digits;
+  if (digits.length === 10) return "521" + digits;
+  if (digits.length === 12 && digits.startsWith("52")) return "521" + digits.slice(2);
   if (digits.length === 13 && digits.startsWith("521")) return digits;
-  if (digits.length === 12 && digits.startsWith("52")) return digits;
   return digits;
 }
 function ticketWhatsAppHref(order) {
@@ -2268,8 +2366,28 @@ async function applyLockGate() {
   $("lock-screen-error").textContent = "";
   $("lock-screen-password").focus();
 }
+function firebaseAuthMessage(err) {
+  const code = err?.code || "";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("invalid-email")) return "Correo o contraseña incorrectos.";
+  if (code.includes("too-many-requests")) return "Demasiados intentos. Espera unos minutos.";
+  if (code.includes("network-request-failed")) return "Sin conexión. Revisa tu internet.";
+  return err?.message || "No se pudo iniciar sesión.";
+}
+function setPanelAccess(open) {
+  $("lock-screen").hidden = open;
+  $("logout-btn").hidden = !fbAuthed;
+}
 $("lock-screen-form").addEventListener("submit", async event => {
   event.preventDefault();
+  if (fbReady) {
+    $("lock-screen-error").textContent = "";
+    try {
+      await window.__FB__.signIn($("lock-screen-email").value.trim(), $("lock-screen-password").value);
+    } catch (err) {
+      $("lock-screen-error").textContent = firebaseAuthMessage(err);
+    }
+    return;
+  }
   const stored = localStorage.getItem(LOCK_KEY);
   if (!stored) return applyLockGate();
   if (await hashPassword($("lock-screen-password").value) !== stored) {
@@ -2329,7 +2447,7 @@ $("reset-demo").addEventListener("click", () => {
   renderAll();
   fillOperation();
   fillHero();
-  toast("Demostración restablecida.");
+  toast("Datos restablecidos.");
 });
 
 /* ---------- render all ---------- */
@@ -2376,8 +2494,64 @@ wirePreview("hero-image", "hero-image-file", "hero-image-preview", "hero-image-c
 renderAll();
 fillOperation();
 refreshLockStatus();
-applyLockGate();
+setTimeout(() => {
+  if (fbReady) return;
+  $("lock-screen-email").hidden = true;
+  $("lock-screen").querySelector("h2").textContent = "Panel protegido";
+  $("lock-screen").querySelector(".help").textContent = "Escribe la contraseña local para entrar al panel.";
+  $("lock-set").hidden = false;
+  refreshLockStatus();
+  applyLockGate();
+}, 2500);
 showTab(location.hash.slice(1) || "resumen");
+$("logout-btn").addEventListener("click", () => window.__FB__?.signOut());
+window.__onFirebaseReady = api => {
+  fbReady = true;
+  let unsubConfig = null;
+  let unsubOrders = null;
+  api.onAuth(user => {
+    fbAuthed = !!user;
+    $("lock-set").hidden = true;
+    $("lock-remove").hidden = true;
+    if (user) {
+      setPanelAccess(true);
+      $("lock-status").textContent = "Sesión iniciada: " + (user.email || user.uid) + " · sincronizado con Firebase.";
+      if (!unsubConfig) unsubConfig = api.onConfig(applyRemoteConfig);
+      if (!unsubOrders) unsubOrders = api.onOrders(applyRemoteOrders);
+      api.getConfig().then(snap => {
+        if (!snap.exists()) return api.saveConfig(extractConfig(readState()));
+      }).catch(err => console.warn("Error al inicializar configuración", err));
+    } else {
+      if (unsubConfig) { unsubConfig(); unsubConfig = null; }
+      if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+      setPanelAccess(false);
+      $("lock-status").textContent = "Inicia sesión con la cuenta de cocina para gestionar la tienda y los pedidos.";
+      $("lock-screen-error").textContent = "";
+      $("lock-screen-password").value = "";
+      $("lock-screen-email").focus();
+    }
+  });
+};
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getFirestore(app);
+const auth = getAuth(app);
+window.__FB__ = {
+ onAuth: cb => onAuthStateChanged(auth, cb),
+ signIn: (email, password) => signInWithEmailAndPassword(auth, email, password),
+ signOut: () => signOut(auth),
+ getConfig: () => getDoc(doc(db, "config", "main")),
+ saveConfig: data => setDoc(doc(db, "config", "main"), data),
+ onConfig: cb => onSnapshot(doc(db, "config", "main"), snap => cb(snap.exists() ? snap.data() : null), err => console.warn("Firestore config", err)),
+ onOrders: cb => onSnapshot(collection(db, "orders"), snap => cb(snap.docs.map(entry => ({...entry.data(), id: entry.id}))), err => console.warn("Firestore orders", err)),
+ setOrder: data => setDoc(doc(db, "orders", data.id), data),
+ deleteOrder: id => deleteDoc(doc(db, "orders", id))
+};
+if (typeof window.__onFirebaseReady === "function") window.__onFirebaseReady(window.__FB__);
 </script>
 </body>
 </html>

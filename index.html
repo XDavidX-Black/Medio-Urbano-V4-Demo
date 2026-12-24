@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#151513">
-<meta name="robots" content="noindex,nofollow">
 <title>Medio Urbano | Menú y pedidos</title>
+<meta name="description" content="Pide en línea en Medio Urbano. Explora el menú, arma tu pedido y coordina entrega y pago.">
 <link rel="icon" type="image/png" href="assets/medio-urbano-mu.png">
 <style>
 :root{color-scheme:dark;--bg:#151513;--card:#20201e;--raised:#262520;--line:#3b382f;--text:#faf6ec;--muted:#c5beb0;--gold:#ffca3a;--green:#a6d6aa;--red:#f8a8a1;--radius:12px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -280,7 +280,7 @@ td .btn{white-space:nowrap}
     <a class="btn primary" href="#menu" id="hero-menu">Explorar el menú</a>
    </div>
   </section>
-  <div class="status-strip"><span>Demostración · Datos y fotos de ejemplo</span><span>Precios en MXN</span></div>
+  <div class="status-strip"><span>Menú digital</span><span>Precios en MXN</span></div>
   <p class="notice promo-banner" id="promotion" hidden></p>
   <section class="section promotion-section" id="promociones" aria-labelledby="promotions-title" hidden>
    <div class="section-heading">
@@ -340,16 +340,16 @@ td .btn{white-space:nowrap}
 </dialog>
 <dialog id="checkout-dialog" class="drawer" aria-labelledby="checkout-title">
  <div class="dialog-title"><h2 id="checkout-title">Entrega y pago</h2><button class="close" data-close type="button" aria-label="Cerrar">×</button></div>
- <p class="notice">Pedido de prueba. Usa datos ficticios para simular la entrega y el pago.</p>
+ <p class="notice">Completa tus datos para coordinar la entrega y el pago.</p>
  <form id="checkout-form" class="form-stack">
-  <label class="field">Nombre<input name="name" required maxlength="80" value="Cliente de prueba" autocomplete="off"></label>
-  <label class="field">Teléfono<input name="phone" type="tel" required maxlength="20" value="0000000000" autocomplete="off"></label>
-  <label class="field">Dirección<input name="address" required maxlength="180" value="Calle de prueba 123" autocomplete="off"></label>
+  <label class="field">Nombre<input name="name" required maxlength="80" autocomplete="name" placeholder="Tu nombre"></label>
+    <label class="field">Teléfono<input name="phone" type="tel" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="10 dígitos"></label>
+    <label class="field">Dirección<input name="address" required maxlength="180" autocomplete="street-address" placeholder="Calle, número y colonia"></label>
   <label class="field">Referencias de entrega <textarea name="reference" maxlength="180" rows="2" placeholder="Opcional. Ejemplo: portón gris"></textarea></label>
   <section class="delivery-location" aria-labelledby="delivery-map-title">
    <h3 id="delivery-map-title">Punto exacto de entrega</h3>
    <p id="delivery-map-help">Toca el mapa donde quieres recibir el pedido o usa tu ubicación. Mueve el pin hasta la entrada y confirma.</p>
-   <p class="notice">Hasta 5 km, el envío cuesta <strong>$50 MXN</strong>. Más lejos, revisamos la entrega y te cotizamos entre <strong>$50 y $200 MXN</strong>. La distancia de esta demo es en línea recta.</p>
+   <p class="notice">Hasta 5 km, el envío cuesta <strong>$50 MXN</strong>. Más lejos, revisamos la entrega y te cotizamos entre <strong>$50 y $200 MXN</strong>. La distancia se calcula en línea recta.</p>
    <div class="delivery-map-frame">
     <div id="delivery-map" class="delivery-map" role="region" aria-label="Mapa de entrega" aria-describedby="delivery-map-help"></div>
     <p id="delivery-map-message" class="delivery-map-message" role="status">Cargando mapa…</p>
@@ -365,8 +365,10 @@ td .btn{white-space:nowrap}
   </section>
   <label class="field">Forma de pago<select id="checkout-payment" name="payment"><option>Efectivo</option><option>Transferencia</option></select></label>
   <div id="checkout-total" aria-live="polite"></div>
+  <div class="notice" id="transfer-details-box" hidden><strong>Datos para transferencia</strong><p id="transfer-details-text" class="order-subtext" style="white-space:pre-line;margin:6px 0 0"></p></div>
   <p id="checkout-error" class="form-error" role="alert" hidden></p>
-  <button class="btn primary" id="checkout-submit" type="submit">Confirmar pedido de prueba</button>
+  <p class="notice order-subtext" id="checkout-followup">Al confirmar, se preparará tu pedido y se abrirá WhatsApp para enviarlo a la cocina. También podrás verlo en “Mis pedidos”.</p>
+  <button class="btn primary" id="checkout-submit" type="submit">Confirmar pedido</button>
   <button id="cart-back" class="btn" type="button">Volver al pedido</button>
  </form>
 </dialog>
@@ -446,8 +448,68 @@ const stateClasses = {Entregado:"delivered",Cancelado:"canceled","En reparto":"t
 const storageKey = "medio-urbano-v4-html-demo-2";
 const orderStorageKey = storageKey + "-orders";
 const paymentMethods = ["Efectivo","Transferencia"];
+// Valores publicados. El panel puede sobreescribirlos en este mismo navegador.
+const BAKED_ORDER_WHATSAPP = "9983852946";
+const BAKED_TRANSFER_DETAILS = "";
+const FIREBASE_CONFIG = {
+ apiKey: "AIzaSyBfYxmMW81D7LK089SRlhyHiyi9XkjOl3o",
+ authDomain: "medio-urbano-nuevo.firebaseapp.com",
+ projectId: "medio-urbano-nuevo",
+ storageBucket: "medio-urbano-nuevo.firebasestorage.app",
+ messagingSenderId: "286601147887",
+ appId: "1:286601147887:web:c9c2177cfd362de478b21a"
+};
+const CONFIG_KEYS = ["storeOpen","brandNamesVersion","brandEdits","productEdits","customProducts","customBrands","productOrder","inactiveBrands","promotion","campaigns","socials","heroSettings","deliveryOrigin","orderWhatsApp","transferDetails"];
 function restore() {
  try {return JSON.parse(localStorage.getItem(storageKey)) || {};} catch {return {};}
+}
+function normalizeWhatsAppNumber(raw) {
+ const digits = String(raw || "").replace(/\D/g, "");
+ if (!digits) return "";
+ if (digits.length === 10) return "521" + digits;
+ if (digits.length === 12 && digits.startsWith("52")) return "521" + digits.slice(2);
+ if (digits.length === 13 && digits.startsWith("521")) return digits;
+ return digits;
+}
+function orderWhatsAppNumber() {
+ const current = restore();
+ return normalizeWhatsAppNumber(current.orderWhatsApp || saved.orderWhatsApp || BAKED_ORDER_WHATSAPP);
+}
+function transferDetailsText() {
+ const current = restore();
+ return String(current.transferDetails || saved.transferDetails || BAKED_TRANSFER_DETAILS || "").trim();
+}
+function orderTicketText(order) {
+ const payment = order.payment || {};
+ const paid = payment.state === "confirmado";
+ const lines = ["*MEDIO URBANO*", "Ticket " + order.id];
+ if (order.createdAt) { const d=new Date(order.createdAt); if(!Number.isNaN(d.getTime())) lines.push(d.toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})); }
+ lines.push("");
+ if (order.contact?.name) lines.push("Cliente: " + order.contact.name);
+ if (order.contact?.phone) lines.push("Teléfono: " + order.contact.phone);
+ if (order.contact?.address) lines.push("Dirección: " + order.contact.address + (order.contact.reference ? " · " + order.contact.reference : ""));
+ if (order.deliveryPoint && Number.isFinite(order.deliveryPoint.lat) && Number.isFinite(order.deliveryPoint.lng)) lines.push("Ubicación: https://www.google.com/maps/search/?api=1&query=" + order.deliveryPoint.lat + "," + order.deliveryPoint.lng);
+ lines.push("", "*PEDIDO*");
+ for (const line of order.lines || []) {
+  const choices = Array.isArray(line.choices) && line.choices.length ? " (" + line.choices.map(c => Array.isArray(c)?c.join(": "):String(c)).join(", ") + ")" : "";
+  lines.push((line.qty||1) + " x " + (line.name||"Producto") + (line.brand ? " · " + line.brand : "") + choices);
+ }
+ lines.push("");
+ if (Number.isFinite(order.subtotal)) lines.push("Subtotal: " + mxn(order.subtotal));
+ lines.push("Envío: " + (order.shipping === null || order.shipping === undefined ? "Por cotizar" : mxn(order.shipping)));
+ if (Number.isFinite(order.amount) && order.shipping !== null && order.shipping !== undefined) lines.push("*TOTAL: " + mxn(order.amount) + "*");
+ lines.push("Pago: " + (payment.method || "Efectivo") + " · " + (paid ? "Pagado" : "Pendiente"));
+ lines.push("Estado: " + (order.state || ""));
+ lines.push("", "Ver pedido: " + location.origin + location.pathname + "#pedido=" + base64UrlEncode(JSON.stringify({
+  id:order.id,state:order.state,createdAt:order.createdAt,amount:order.amount,subtotal:order.subtotal,shipping:order.shipping,distanceKm:order.distanceKm,contact:order.contact,payment:order.payment,lines:order.lines,notes:order.notes,deliveryPoint:order.deliveryPoint,quotedAt:order.quotedAt
+ })));
+ return lines.join("\n");
+}
+function orderWhatsAppUrl(order) {
+ const number = orderWhatsAppNumber();
+ const text = encodeURIComponent(orderTicketText(order));
+ if (!number) return "https://wa.me/?text=" + text;
+ return "https://wa.me/" + number + "?text=" + text;
 }
 function restoreBrandEdits(data) {
  const edits = {...data.brandEdits};
@@ -569,6 +631,33 @@ function save(changes = {cart}) {
  } catch {
   return false;
  }
+}
+function applyLocalConfig(latest) {
+ storeOpen = latest.storeOpen !== false;
+ inactiveBrands = latest.inactiveBrands || [];
+ productEdits = latest.productEdits || {};
+ customProducts = latest.customProducts || [];
+ brandEdits = restoreBrandEdits(latest);
+ customBrands = latest.customBrands || [];
+ productOrder = Array.isArray(latest.productOrder) ? latest.productOrder : [];
+ promotion = latest.promotion || {enabled:false,text:""};
+ campaigns = latest.campaigns || defaultCampaigns;
+ socials = restoreSocials(latest.socials);
+ heroSettings = latest.heroSettings || {};
+ deliveryOrigin = validDeliveryPoint(latest.deliveryOrigin) ? latest.deliveryOrigin : demoDeliveryOrigin;
+ if (selectedBrand && (!activeBrand(selectedBrand) || !brandOpenAt(brand(selectedBrand)))) selectedBrand = "";
+ if (!$("storefront").hidden) route(); else renderCart();
+}
+function applyRemoteConfig(remote) {
+ if (!remote) return;
+ const current = restore();
+ const patch = {};
+ for (const key of CONFIG_KEYS) {
+  if (remote[key] !== undefined && JSON.stringify(remote[key]) !== JSON.stringify(current[key])) patch[key] = JSON.parse(JSON.stringify(remote[key]));
+ }
+ if (!Object.keys(patch).length) return;
+ if (!save(patch)) return;
+ applyLocalConfig(restore());
 }
 async function updateOrderState(change) {
  const write = () => {
@@ -1026,7 +1115,19 @@ function renderCart(focusLabel) {
  const amounts = totals(lines);
  $("cart-total").replaceChildren(...(lines.length ? [totalBlock(amounts)] : []));
  $("checkout-total").replaceChildren(...(lines.length ? [totalBlock(amounts)] : []));
- $("checkout-submit").textContent = amounts.shipping === null ? "Solicitar cotización de prueba" : "Confirmar pedido de prueba";
+ const transfer = transferDetailsText();
+ const transferBox = $("transfer-details-box");
+ const payMethod = $("checkout-payment")?.value;
+ if (transferBox) {
+  transferBox.hidden = !(transfer && payMethod === "Transferencia");
+  $("transfer-details-text").textContent = transfer;
+ }
+ const followup = $("checkout-followup");
+ const waReady = !!orderWhatsAppNumber();
+ if (followup) followup.textContent = waReady
+  ? "Al confirmar, se preparará tu pedido y se abrirá WhatsApp para enviarlo a la cocina. También podrás verlo en “Mis pedidos”."
+  : "Al confirmar, se preparará tu pedido y se abrirá WhatsApp para que lo envíes a la cocina. También podrás verlo en “Mis pedidos”.";
+ $("checkout-submit").textContent = amounts.shipping === null ? "Solicitar cotización de envío" : "Confirmar pedido";
  if (!submittingOrder) $("checkout-submit").disabled = !storeOpen || !lines.length || lines.some(item => !item.available);
  if (!storeOpen) $("cart-total").append(el("p","La tienda está cerrada por ahora.","notice"));
  $("checkout-open").disabled = !storeOpen || !lines.length || lines.some(item => !item.available);
@@ -1035,19 +1136,9 @@ function renderCart(focusLabel) {
  $("cart-open").setAttribute("aria-label","Mi pedido, " + count + (count === 1 ? " producto" : " productos"));
  if (focusLabel) {
   const match = [...root.querySelectorAll("button")].find(control => control.getAttribute("aria-label") === focusLabel && !control.disabled);
-  (match || root.querySelector("button") || $("cart-dialog").querySelector(".close")).focus();
+  (match || root.querySelector("button") || $("cart-open")).focus();
  }
 }
-const mapAssets = "https://unpkg.com/maplibre-gl@6.21.0/dist/";
-let mapLibrary;
-let mapStyles;
-let deliveryMap;
-let deliveryMarker;
-let mapLoading = false;
-let draftPoint = null;
-let confirmedPoint = null;
-let gpsRequest = 0;
-
 function syncDeliveryPin(message) {
  const status = $("delivery-pin-status");
  status.dataset.confirmed = String(!!confirmedPoint);
@@ -1203,7 +1294,7 @@ function deliveryMapLink(point) {
  return link;
 }
 function describePayment(state) {
- return state === "confirmado" ? "Pago confirmado de prueba" : "Pago pendiente de confirmar";
+ return state === "confirmado" ? "Pago confirmado" : "Pago pendiente de confirmar";
 }
 function badge(state) {return el("span",state,"state " + (stateClasses[state] || ""));}
 function orderLineLabel(line) {
@@ -1213,7 +1304,7 @@ function orderLineLabel(line) {
 function renderTracking() {
  const target = $("tracking-content");
  target.replaceChildren();
- if (!orders.length) target.append(el("p","Aquí aparecerán los pedidos que confirmes en esta demostración.","empty"));
+ if (!orders.length) target.append(el("p","Aquí aparecerán los pedidos que confirmes.","empty"));
  for (const order of orders) {
   const group = el("article",undefined,"cart-group");
   const row = el("div",undefined,"cart-row");
@@ -1225,13 +1316,24 @@ function renderTracking() {
   }
   const pinLink = deliveryMapLink(order.deliveryPoint);
   if (pinLink) group.append(pinLink);
+  const wa = document.createElement("a");
+  wa.className = "btn small";
+  wa.href = orderWhatsAppUrl(order);
+  wa.target = "_blank";
+  wa.rel = "noopener noreferrer";
+  wa.textContent = orderWhatsAppNumber() ? "Enviar por WhatsApp a la cocina" : "Enviar por WhatsApp";
+  group.append(wa);
   if (order.state === "Por cotizar") {
-   group.append(el("p","Envío pendiente de revisión. La cotización será de $50 a $200 MXN en esta simulación.","order-subtext"));
+   group.append(el("p","Envío pendiente de revisión. La cotización será de $50 a $200 MXN.","order-subtext"));
   } else if (order.state === "Por confirmar") {
    group.append(el("p","Envío cotizado: " + mxn(order.shipping) + ". Revisa el total antes de aceptar.","order-subtext"));
-   group.append(button("Aceptar cotización de prueba",async () => {
+   group.append(button("Aceptar cotización",async () => {
     const accepted = await changeStoredOrder(order.id,current =>
      current.state === "Por confirmar" && current.shipping === order.shipping ? {...current,state:"Pendiente"} : null);
+    if (accepted && window.__FB__) {
+     try { await window.__FB__.acceptQuote(order.id); }
+     catch (err) { console.warn("No se pudo actualizar el pedido en Firestore",err); }
+    }
     announce(accepted ? "Cotización aceptada." : "No fue posible aceptar la cotización.");
    },"btn primary"));
   } else if (order.payment) {
@@ -1402,6 +1504,11 @@ $("delivery-confirm").addEventListener("click",() => {
  if (moveFocus) $("checkout-payment").focus();
 });
 $("cart-back").addEventListener("click",() => {$("checkout-dialog").close();$("cart-dialog").showModal();});
+$("checkout-payment").addEventListener("change",() => {
+ const transfer = transferDetailsText();
+ const box = $("transfer-details-box");
+ if (box) { box.hidden = !(transfer && $("checkout-payment").value === "Transferencia"); $("transfer-details-text").textContent = transfer; }
+});
 $("tracking-open").addEventListener("click",() => {renderTracking();$("tracking-dialog").showModal();});
 $("order-view-dialog").addEventListener("close",() => {
  if (location.hash.startsWith("#pedido=")) window.history.replaceState(null,"","#menu");
@@ -1430,7 +1537,7 @@ $("checkout-form").addEventListener("submit",async event => {
  };
  const method = data.get("payment");
  if (!contact.name || !contact.address || !/^\+?\d{10,15}$/.test(contact.phone) || !paymentMethods.includes(method)) {
-  formError("checkout-error","Revisa el nombre, la dirección, el teléfono de prueba y la forma de pago.");
+  formError("checkout-error","Revisa el nombre, la dirección, el teléfono y la forma de pago.");
   return;
  }
  const id = "MU-" + crypto.randomUUID().replaceAll("-","").slice(0,12).toUpperCase();
@@ -1444,11 +1551,19 @@ $("checkout-form").addEventListener("submit",async event => {
  submittingOrder = true;
  const submit = $("checkout-submit");
  submit.disabled = true;
+ const waUrl = orderWhatsAppUrl(order);
+ const waWin = window.open(waUrl, "_blank");
  try {
   const created = await updateOrderState(state => ({...state,orders:[order,...state.orders]}));
   if (!created) {
-   formError("checkout-error","No se pudo guardar el pedido de prueba. Intenta de nuevo.");
+   if (waWin && !waWin.closed) try { waWin.close(); } catch {}
+   formError("checkout-error","No se pudo guardar el pedido. Intenta de nuevo.");
    return;
+  }
+  let synced = true;
+  if (window.__FB__) {
+   try { await window.__FB__.createOrder(JSON.parse(JSON.stringify(order))); }
+   catch (err) { synced = false; console.warn("No se pudo enviar el pedido al panel",err); }
   }
   cart = {};
   form.reset();
@@ -1458,6 +1573,9 @@ $("checkout-form").addEventListener("submit",async event => {
   $("checkout-dialog").close();
   renderTracking();
   $("tracking-dialog").showModal();
+  if (!waWin) location.href = waUrl;
+  if (!synced) announce("Pedido guardado y enviado por WhatsApp; no se pudo sincronizar con el panel. Compártelo por WhatsApp.");
+  else announce(orderWhatsAppNumber() ? "Pedido confirmado. Se abrió WhatsApp para enviarlo a la cocina." : "Pedido confirmado. Envía el mensaje de WhatsApp a la cocina.");
  } finally {
   submittingOrder = false;
   renderCart();
@@ -1484,21 +1602,27 @@ window.addEventListener("storage",event => {
  if (event.key === storageKey) {
   const latest = restore();
   const previous = JSON.parse(event.oldValue || "{}") || {};
-  const relevant = ["storeOpen","inactiveBrands","productEdits","customProducts","brandEdits","customBrands","productOrder","deliveryOrigin"];
+  const relevant = CONFIG_KEYS;
   if (!relevant.some(key => JSON.stringify(latest[key]) !== JSON.stringify(previous[key]))) return;
-  storeOpen = latest.storeOpen !== false;
-  inactiveBrands = latest.inactiveBrands || [];
-  productEdits = latest.productEdits || {};
-  customProducts = latest.customProducts || [];
-  brandEdits = restoreBrandEdits(latest);
-  customBrands = latest.customBrands || [];
-  productOrder = Array.isArray(latest.productOrder) ? latest.productOrder : [];
-  deliveryOrigin = validDeliveryPoint(latest.deliveryOrigin) ? latest.deliveryOrigin : demoDeliveryOrigin;
-  if (selectedBrand && (!activeBrand(selectedBrand) || !brandOpenAt(brand(selectedBrand)))) selectedBrand = "";
-  if (!$("storefront").hidden) route();
+  applyLocalConfig(latest);
  }
 });
 route();
+window.__onFirebaseReady = api => {
+ api.onConfig(applyRemoteConfig);
+};
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getFirestore, doc, onSnapshot, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getFirestore(app);
+window.__FB__ = {
+ onConfig: cb => onSnapshot(doc(db,"config","main"), snap => cb(snap.exists() ? snap.data() : null), err => console.warn("Firestore config",err)),
+ createOrder: order => setDoc(doc(db,"orders",order.id),order),
+ acceptQuote: id => updateDoc(doc(db,"orders",id),{state:"Pendiente"})
+};
+if (typeof window.__onFirebaseReady === "function") window.__onFirebaseReady(window.__FB__);
 </script>
 </body>
 </html>

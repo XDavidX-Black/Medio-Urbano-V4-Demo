@@ -1139,6 +1139,16 @@ function renderCart(focusLabel) {
   (match || root.querySelector("button") || $("cart-open")).focus();
  }
 }
+const mapAssets = "https://unpkg.com/maplibre-gl@6.21.0/dist/";
+let mapLibrary;
+let mapStyles;
+let deliveryMap;
+let deliveryMarker;
+let mapLoading = false;
+let draftPoint = null;
+let confirmedPoint = null;
+let gpsRequest = 0;
+
 function syncDeliveryPin(message) {
  const status = $("delivery-pin-status");
  status.dataset.confirmed = String(!!confirmedPoint);
